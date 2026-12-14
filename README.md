@@ -1,0 +1,73 @@
+# Didi Dial: Learn and Earn
+
+A voice-first AI tutor for women. She can learn over a normal phone call
+(missed call → Didi calls back) or in a quiet text mode on the website.
+Team Setu · GHCI 27 Hackathon (Accessible Learning).
+
+## Run it (5 minutes)
+
+```bash
+pip install -r requirements.txt
+cd backend
+uvicorn app:app --reload
+```
+
+Open:
+- http://localhost:8000 : website, phone-call demo and text mode
+- http://localhost:8000/admin : live admin dashboard
+
+The demo works with **no API key**: lessons, quizzes, re-explain and resume
+are all scripted. Add a key to make Didi answer free questions:
+
+```bash
+export LLM_PROVIDER=gemini        # or: claude
+export GEMINI_API_KEY=your-key    # or: ANTHROPIC_API_KEY=your-key
+```
+
+Use Chrome for the demo: it has Hindi voices and voice input for the 🎤 Ask button.
+
+## How it is built
+
+```
+backend/
+  app.py        API routes + Twilio phone webhook + serves the website
+  tutor.py      the call flow (same for phone and website)
+  llm.py        Gemini / Claude: answers questions, re-explains simply
+  store.py      SQLite: learner progress (for resume) + events (for admin)
+  lessons/      lesson content as JSON, in Hindi, Telugu and English
+frontend/
+  index.html    landing page, phone simulator, text mode
+  app.js        browser speech (TTS + voice input), chat
+  admin.html    dashboard
+```
+
+**Call flow:** language pick (1 Hindi, 2 Telugu, 3 English) → menu
+(1 lesson, 4 business help) → lesson parts (1 next, 2 repeat, or ask a
+question) → keypad quiz → wrong once: simpler explanation and try again →
+wrong twice: answer revealed → recap. Hang up anytime; the next call asks
+"continue or start again".
+
+## Real phone line (Twilio)
+
+1. Get a Twilio number. Run the server and expose it: `ngrok http 8000`
+2. Set the number's "A call comes in" webhook to `POST https://<ngrok-url>/voice/twilio`
+3. Call the number. The same tutor runs over the call.
+
+Note: a Twilio trial account can only call verified numbers, and Indian
+numbers need KYC. For the hackathon, the website phone simulator is the
+main demo. Exotel is the India-friendly option for a later version.
+
+## Add a new lesson
+
+Copy `backend/lessons/upi_safety.json`, keep the same shape (`teach` and
+`quiz` steps, text in `hi`, `te`, `en`). A native speaker should check
+the Hindi and Telugu before the demo.
+
+## Team split (suggested)
+
+| Who | Task |
+|---|---|
+| Lead | Run the demo, record the demo video, final pitch |
+| Teammate 1 | Check and polish Hindi + Telugu lesson text, write lesson 2 |
+| Teammate 2 | Get a Gemini key, test free questions, tune the Didi prompt in `llm.py` |
+| Teammate 3 | Deploy (Render / Railway free tier), try the Twilio call |

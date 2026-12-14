@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Didi Dial · Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .stat .num { font-family: "Baloo 2"; font-size: 34px; color: var(--brand); }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+  .bar span:first-child { width: 70px; }
+  .bar .fill { height: 12px; background: var(--brand); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Didi Dial · Admin dashboard</h1>
+  <p class="hint">Updates every 5 seconds. <a href="/">Back to site</a></p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="row">
+    <div class="box"><h3>Learners by language</h3><div id="byLang"></div></div>
+    <div class="box"><h3>Learners by channel</h3><div id="byChannel"></div></div>
+  </div>
+
+  <div class="box" style="margin-top:14px">
+    <h3>Recent activity</h3>
+    <table><thead><tr><th>Time</th><th>Learner</th><th>Channel</th><th>Event</th><th>Lang</th><th>Detail</th></tr></thead>
+    <tbody id="recent"></tbody></table>
+  </div>
+</main>
+
+<script>
+const LANG_NAMES = { hi: "Hindi", te: "Telugu", en: "English" };
+
+function bars(el, data, names = {}) {
+  const max = Math.max(1, ...Object.values(data));
+  el.innerHTML = Object.entries(data).map(([key, n]) =>
+    `<div class="bar"><span>${names[key] || key}</span>
+     <div class="fill" style="width:${70 * n / max}%"></div><span>${n}</span></div>`
+  ).join("") || "<p class='hint'>No data yet</p>";
+}
+
+function maskId(id) {
+  return id.startsWith("phone:") ? "📞 ••••" + id.slice(-4) : "💻 " + id.slice(-4);
+}
+
+async function refresh() {
+  const s = await (await fetch("/api/stats")).json();
+  const tiles = [
+    ["Learners", s.learners],
+    ["Calls / sessions", s.sessions],
+    ["Lessons started", s.lessons_started],
+    ["Lessons completed", s.lessons_completed],
+    ["Quiz accuracy", s.quiz_accuracy === null ? "–" : s.quiz_accuracy + "%"],
+    ["Questions asked", s.questions_asked],
+  ];
+  document.getElementById("stats").innerHTML = tiles.map(([label, num]) =>
+    `<div class="stat"><div class="num">${num}</div><div class="label">${label}</div></div>`
+  ).join("");
+
+  bars(document.getElementById("byLang"), s.by_language, LANG_NAMES);
+  bars(document.getElementById("byChannel"), s.by_channel);
+
+  document.getElementById("recent").innerHTML = s.recent.map(e => `
+    <tr><td>${new Date(e.ts * 1000).toLocaleTimeString()}</td><td>${maskId(e.user_id)}</td>
+    <td>${e.channel}</td><td>${e.kind.replace("_", " ")}</td><td>${LANG_NAMES[e.lang] || ""}</td>
+    <td>${(e.detail || "").replace(/</g, "&lt;")}</td></tr>`).join("");
+}
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

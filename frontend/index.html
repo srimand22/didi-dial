@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Didi Dial: Learn and Earn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari&family=Noto+Sans+Telugu&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=6">
+</head>
+<body>
+
+<header class="hero">
+  <div class="brand">Didi Dial</div>
+  <h1>Learn and earn,<br>with just a phone call.</h1>
+  <p class="tag">An AI tutor who teaches like an elder sister, in Hindi, Telugu or English.
+    No smartphone, no internet: give a missed call and Didi calls you back.</p>
+  <div class="hero-points">
+    <span>📞 Works on any phone</span>
+    <span>🗣️ Your own language</span>
+    <span>🔁 Picks up where you left off</span>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="phone">Phone call demo</button>
+    <button class="tab" data-tab="chat">Quiet text mode</button>
+  </div>
+
+  <!-- phone simulator -->
+  <section id="phone" class="panel active">
+    <div class="phone">
+      <div class="screen">
+        <div class="call-status" id="callStatus">Give a missed call to start</div>
+        <div class="caption" id="caption">Didi Dial · 1800-XXX-XXXX</div>
+        <div class="progress"><div id="phoneProgress"></div></div>
+        <div class="keys-help">✱ Language · # Menu · 🎤 Ask anytime</div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button>1</button><button>2</button><button>3</button>
+        <button>4</button><button>5</button><button>6</button>
+        <button>7</button><button>8</button><button>9</button>
+        <button>*</button><button>0</button><button>#</button>
+      </div>
+
+      <div class="call-actions">
+        <button class="call-btn" id="callBtn">📞 Missed call</button>
+        <button class="mic-btn" id="micBtn" title="Ask Didi a question" disabled>🎤 Ask</button>
+        <button class="end-btn" id="endBtn" disabled>End</button>
+      </div>
+    </div>
+
+    <div class="side-note">
+      <h3>How a call works</h3>
+      <ol>
+        <li>She gives a <b>missed call</b>. It's free for her.</li>
+        <li>Didi <b>calls back</b> and asks her to pick a language.</li>
+        <li>A short lesson, then a <b>question</b> she answers on the keypad.</li>
+        <li>A wrong answer? Didi <b>explains again, more simply</b>.</li>
+        <li>She can <b>ask anything by voice</b>. Didi answers from the lesson.</li>
+        <li>She can hang up anytime. Next call <b>resumes</b> from the same spot.</li>
+      </ol>
+      <p class="hint">Turn your sound on. Today's lesson: <b>Safe UPI payments</b>.</p>
+    </div>
+  </section>
+
+  <!-- text chat -->
+  <section id="chat" class="panel">
+    <div class="chat-box">
+      <div class="messages" id="messages"></div>
+      <div class="quick" id="quick"></div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatText" placeholder="Type a number, or ask Didi a question…" autocomplete="off">
+        <button>Send</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="coming">
+    <h2>Coming soon</h2>
+    <div class="cards">
+      <div class="card"><b>Business help</b><span>Press 4 on the call: pricing, selling, keeping accounts</span></div>
+      <div class="card"><b>More lessons</b><span>Savings, government schemes, tailoring, beauty work</span></div>
+      <div class="card"><b>More languages</b><span>Tamil, Marathi, Bengali and more</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>Team Setu · GHCI 27 Hackathon · <a href="/admin">Admin dashboard</a></footer>
+
+<script src="/static/app.js?v=6"></script>
+</body>
+</html>

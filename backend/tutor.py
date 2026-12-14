@@ -1,0 +1,299 @@
+"""Didi's call flow. The phone line and the website both use this,
+so a learner gets the same experience whichever way she comes in.
+
+Every call:  pick language -> (continue unfinished lesson?) -> menu
+Menu:        1 lesson, 2 ask Didi anything, 3 continue lesson, 4 business help
+Anytime:     * change language, # main menu, or just ask a question
+"""
+
+import json
+import re
+from pathlib import Path
+
+import llm
+
+LESSON = json.loads(
+    (Path(__file__).parent / "lessons" / "upi_safety.json").read_text(encoding="utf-8")
+)
+STEPS = LESSON["steps"]
+LANG_KEYS = {"1": "hi", "2": "te", "3": "en"}
+
+WELCOME_PARTS = {
+    "hi": "नमस्ते! दीदी डायल में आपका स्वागत है। हिंदी के लिए 1 दबाइए।",
+    "te": "తెలుగు కోసం 2 నొక్కండి.",
+    "en": "For English, press 3.",
+}
+WELCOME = " ".join(WELCOME_PARTS.values())
+
+# Numbers she may say out loud instead of pressing a key
+SPOKEN_DIGITS = {
+    "1": ["1", "one", "ek", "एक", "okati", "ఒకటి", "ఒకటి."],
+    "2": ["2", "two", "do", "दो", "rendu", "రెండు"],
+    "3": ["3", "three", "teen", "तीन", "moodu", "మూడు"],
+    "4": ["4", "four", "char", "chaar", "चार", "naalugu", "నాలుగు"],
+}
+WORD_TO_DIGIT = {word: digit for digit, words in SPOKEN_DIGITS.items() for word in words}
+
+PHRASES = {
+    "hi": {
+        "menu": "आज का पाठ सुनने के लिए 1 दबाइए। दीदी से कुछ भी पूछने के लिए 2 दबाइए। बिज़नेस की मदद के लिए 4 दबाइए। भाषा बदलने के लिए स्टार दबाइए।",
+        "continue": "पिछला पाठ जहाँ छोड़ा था, वहीं से सुनने के लिए 3 दबाइए।",
+        "resume": "आपका पिछला पाठ अधूरा है। वहीं से शुरू करने के लिए 1, नया शुरू करने के लिए 2, मेन्यू के लिए हैश दबाइए।",
+        "hint": "आगे बढ़ने के लिए 1, दोबारा सुनने के लिए 2 दबाइए। कोई सवाल हो तो पूछिए।",
+        "ask": "पूछिए, आपका क्या सवाल है? आप हिंदी या अंग्रेज़ी मिलाकर भी बोल सकती हैं। मेन्यू के लिए हैश दबाइए।",
+        "ask_more": "और कुछ पूछना हो तो पूछिए। मेन्यू के लिए हैश दबाइए।",
+        "right": "बहुत बढ़िया! सही जवाब।",
+        "wrong": "कोई बात नहीं, चलिए इसे आसान तरीके से समझते हैं।",
+        "reveal": "सही जवाब है: {answer}।",
+        "business": "बिज़नेस मदद जल्द आ रही है। तब तक आप दीदी से कुछ भी पूछ सकती हैं।",
+        "done": "आज का पाठ पूरा हुआ! शाबाश।",
+        "no_llm": "माफ़ कीजिए, दीदी अभी जवाब नहीं दे पा रही हैं। थोड़ी देर बाद फिर पूछिए।",
+        "invalid": "माफ़ कीजिए, समझ नहीं आया। फिर से कोशिश कीजिए।",
+    },
+    "te": {
+        "menu": "ఈ రోజు పాఠం కోసం 1 నొక్కండి. దీదీని ఏదైనా అడగడానికి 2 నొక్కండి. వ్యాపార సహాయం కోసం 4 నొక్కండి. భాష మార్చడానికి స్టార్ నొక్కండి.",
+        "continue": "గతసారి ఆపిన చోటు నుంచి పాఠం వినడానికి 3 నొక్కండి.",
+        "resume": "మీ గత పాఠం పూర్తి కాలేదు. అక్కడి నుంచి కొనసాగించడానికి 1, కొత్తగా మొదలుపెట్టడానికి 2, మెనూ కోసం హ్యాష్ నొక్కండి.",
+        "hint": "ముందుకు వెళ్ళడానికి 1, మళ్ళీ వినడానికి 2 నొక్కండి. ఏదైనా సందేహం ఉంటే అడగండి.",
+        "ask": "అడగండి, మీ ప్రశ్న ఏమిటి? తెలుగు, ఇంగ్లీష్ కలిపి కూడా మాట్లాడవచ్చు. మెనూ కోసం హ్యాష్ నొక్కండి.",
+        "ask_more": "ఇంకా ఏదైనా అడగాలంటే అడగండి. మెనూ కోసం హ్యాష్ నొక్కండి.",
+        "right": "చాలా బాగుంది! సరైన సమాధానం.",
+        "wrong": "పర్వాలేదు, దీన్ని ఇంకా సులభంగా అర్థం చేసుకుందాం.",
+        "reveal": "సరైన సమాధానం: {answer}.",
+        "business": "వ్యాపార సహాయం త్వరలో వస్తుంది. అప్పటివరకు దీదీని ఏదైనా అడగవచ్చు.",
+        "done": "ఈ రోజు పాఠం పూర్తయింది! శభాష్.",
+        "no_llm": "క్షమించండి, దీదీ ఇప్పుడు సమాధానం చెప్పలేకపోతోంది. కాసేపటి తర్వాత మళ్ళీ అడగండి.",
+        "invalid": "క్షమించండి, అర్థం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+    },
+    "en": {
+        "menu": "Press 1 for today's lesson. Press 2 to ask Didi anything. Press 4 for business help. Press star to change the language.",
+        "continue": "Press 3 to continue your lesson from where you stopped.",
+        "resume": "Your last lesson is not finished. Press 1 to continue, 2 to start again, or hash for the menu.",
+        "hint": "Press 1 to go on, 2 to hear it again. You can also ask me a question.",
+        "ask": "Go ahead, what is your question? Press hash for the menu.",
+        "ask_more": "Ask me anything else, or press hash for the menu.",
+        "right": "Very good! That's right.",
+        "wrong": "No problem, let's understand it in an easier way.",
+        "reveal": "The right answer is: {answer}.",
+        "business": "Business help is coming soon. Until then, you can ask Didi anything.",
+        "done": "You finished today's lesson! Well done.",
+        "no_llm": "Sorry, Didi cannot answer right now. Please ask again in a little while.",
+        "invalid": "Sorry, I didn't get that. Please try again.",
+    },
+}
+
+
+def fixed_lines():
+    """Every line Didi says that never changes, as (text, lang) pairs."""
+    lines = [(text, lang) for lang, text in WELCOME_PARTS.items()]
+    for lang in LANG_KEYS.values():
+        lines += [(t, lang) for t in PHRASES[lang].values() if "{" not in t]
+        lines.append((LESSON["recap"][lang], lang))
+        for step in STEPS:
+            if step["type"] == "teach":
+                lines.append((step["text"][lang], lang))
+            else:
+                lines += [(step["question"][lang], lang), (step["explain"][lang], lang)]
+    return lines
+
+
+def lesson_text(lang):
+    parts = []
+    for step in STEPS:
+        parts.append(step["text"][lang] if step["type"] == "teach" else step["explain"][lang])
+    return "\n".join(parts)
+
+
+def to_key(text):
+    """'1', ' ek. ', 'ఒకటి' -> '1'. Anything else comes back unchanged."""
+    word = re.sub(r"[\s.,!?।]+", "", text).lower()
+    return WORD_TO_DIGIT.get(word, text.strip())
+
+
+def is_key(text):
+    return text in ("*", "#") or text.isdigit()
+
+
+def guess_language(text):
+    if re.search(r"[ఀ-౿]", text):
+        return "te"
+    if re.search(r"[ऀ-ॿ]", text):
+        return "hi"
+    return "en"
+
+
+class Tutor:
+    def __init__(self, store):
+        self.store = store
+
+    # ---------- public ----------
+
+    def start(self, user_id, channel):
+        """A new call always begins with the language choice."""
+        old = self.store.get_state(user_id) or {}
+        state = {
+            "stage": "lang",
+            "lang": None,
+            "step": old.get("step", 0),
+            "unfinished": old.get("unfinished", False),
+            "tries": 0,
+            "channel": channel,
+        }
+        self.store.log(user_id, channel, "call_start")
+        return self._reply(user_id, state, [WELCOME])
+
+    def handle(self, user_id, text):
+        state = self.store.get_state(user_id)
+        if state is None:
+            return self.start(user_id, "web")
+
+        text = to_key(text or "")
+
+        if text == "*":
+            state["stage"] = "lang"
+            return self._reply(user_id, state, [WELCOME])
+
+        if text == "#" and state["lang"]:
+            state["stage"] = "menu"
+            return self._reply(user_id, state, self._menu(state))
+
+        if text and not is_key(text) and state["stage"] != "quiz":
+            lines = self._answer_question(user_id, state, text)
+            return self._reply(user_id, state, lines)
+
+        handler = getattr(self, "_on_" + state["stage"])
+        return self._reply(user_id, state, handler(user_id, state, text))
+
+    # ---------- stages ----------
+
+    def _on_lang(self, user_id, state, text):
+        if text not in LANG_KEYS:
+            return [WELCOME]
+        state["lang"] = LANG_KEYS[text]
+        self._log(user_id, state, "lang_chosen")
+
+        if state.get("unfinished"):
+            state["stage"] = "resume"
+            return [self._say(state, "resume")]
+        state["stage"] = "menu"
+        return self._menu(state)
+
+    def _on_menu(self, user_id, state, text):
+        if text == "3" and state.get("unfinished"):
+            return self._go_to_step(state, state["step"])
+        if text == "1":
+            self._log(user_id, state, "lesson_start")
+            return self._go_to_step(state, 0)
+        if text == "2":
+            state["stage"] = "ask"
+            return [self._say(state, "ask")]
+        if text == "4":
+            self._log(user_id, state, "business_help")
+            return [self._say(state, "business")] + self._menu(state)
+        return [self._say(state, "invalid")] + self._menu(state)
+
+    def _on_resume(self, user_id, state, text):
+        if text == "1":
+            return self._go_to_step(state, state["step"])
+        if text == "2":
+            self._log(user_id, state, "lesson_start")
+            return self._go_to_step(state, 0)
+        return [self._say(state, "resume")]
+
+    def _on_ask(self, user_id, state, text):
+        # a key pressed while in "ask Didi anything" mode
+        return [self._say(state, "ask")]
+
+    def _on_lesson(self, user_id, state, text):
+        if text == "1":
+            return self._go_to_step(state, state["step"] + 1, user_id)
+        if text == "2":
+            return self._go_to_step(state, state["step"])
+        return [self._say(state, "invalid"), self._say(state, "hint")]
+
+    def _on_quiz(self, user_id, state, text):
+        lang = state["lang"]
+        quiz = STEPS[state["step"]]
+
+        if text and not is_key(text):
+            answer = self._answer_question(user_id, state, text)[0]
+            return [answer, quiz["question"][lang]]
+
+        if text not in quiz["options"][lang]:
+            return [self._say(state, "invalid"), quiz["question"][lang]]
+
+        if text == quiz["answer"]:
+            self._log(user_id, state, "answer", "right")
+            return [self._say(state, "right")] + self._go_to_step(state, state["step"] + 1, user_id)
+
+        self._log(user_id, state, "answer", "wrong")
+
+        if state["tries"] == 0:
+            state["tries"] = 1
+            simpler = llm.explain_simpler(quiz["explain"][lang], quiz["question"][lang], lang)
+            return [self._say(state, "wrong"), simpler or quiz["explain"][lang], quiz["question"][lang]]
+
+        answer = quiz["options"][lang][quiz["answer"]]
+        reveal = self._say(state, "reveal").format(answer=answer)
+        return [reveal, quiz["explain"][lang]] + self._go_to_step(state, state["step"] + 1, user_id)
+
+    # ---------- helpers ----------
+
+    def _go_to_step(self, state, index, user_id=None):
+        lang = state["lang"]
+        state["tries"] = 0
+
+        if index >= len(STEPS):
+            state["stage"] = "menu"
+            state["step"] = 0
+            state["unfinished"] = False
+            if user_id:
+                self._log(user_id, state, "lesson_done")
+            return [LESSON["recap"][lang], self._say(state, "done"), self._say(state, "menu")]
+
+        state["step"] = index
+        state["unfinished"] = True
+        step = STEPS[index]
+        if step["type"] == "quiz":
+            state["stage"] = "quiz"
+            return [step["question"][lang]]
+
+        state["stage"] = "lesson"
+        return [step["text"][lang], self._say(state, "hint")]
+
+    def _answer_question(self, user_id, state, question):
+        if not state["lang"]:
+            # she spoke before picking a language: answer in the one she used
+            state["lang"] = guess_language(question)
+            state["stage"] = "ask"
+
+        self._log(user_id, state, "question", question[:200])
+        reply = llm.answer_question(question, lesson_text(state["lang"]), state["lang"])
+        if not reply:
+            return [self._say(state, "no_llm")]
+
+        follow_up = "hint" if state["stage"] == "lesson" else "ask_more"
+        if state["stage"] in ("menu", "resume"):
+            state["stage"] = "ask"
+        return [reply, self._say(state, follow_up)]
+
+    def _menu(self, state):
+        if state.get("unfinished"):
+            return [self._say(state, "continue"), self._say(state, "menu")]
+        return [self._say(state, "menu")]
+
+    def _say(self, state, key):
+        return PHRASES[state["lang"]][key]
+
+    def _log(self, user_id, state, kind, detail=""):
+        self.store.log(user_id, state.get("channel", "web"), kind, state["lang"], detail)
+
+    def _reply(self, user_id, state, lines):
+        self.store.save_state(user_id, state)
+        return {
+            "lines": lines,
+            "lang": state["lang"] or "hi",
+            "stage": state["stage"],
+            "step": state["step"],
+            "total_steps": len(STEPS),
+        }

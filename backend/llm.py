@@ -1,0 +1,110 @@
+"""Talks to the LLM. Works with Gemini or Claude, picked by LLM_PROVIDER.
+If no API key is set, every function returns None and the tutor
+falls back to the scripted lesson text, so the demo never breaks."""
+
+import os
+from pathlib import Path
+
+import httpx
+
+
+def load_env_file():
+    env = Path(__file__).parent.parent / ".env"
+    if not env.exists():
+        return
+    for line in env.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+load_env_file()
+
+PROVIDER = os.getenv("LLM_PROVIDER", "gemini").lower()
+GEMINI_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+CLAUDE_KEY = os.getenv("ANTHROPIC_API_KEY")
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")
+
+LANG_NAMES = {"hi": "Hindi", "te": "Telugu", "en": "simple English"}
+
+DIDI_RULES = """You are Didi, a warm elder-sister tutor talking on a phone call with
+a woman in India who may have little schooling. She can ask you anything.
+Rules:
+- She may mix English words into Hindi or Telugu (Hinglish, Tenglish), and
+  voice typing may misspell words. Work out what she means; do not correct her.
+- Reply in {language}, in the native script, in 2 or 3 short spoken sentences.
+  Keep common English words (phone, business, bank, online) as they are.
+- Use everyday words and an example from daily life (shop, market, home).
+- Answer any helpful question: money, small business, studies, government
+  schemes, jobs, health basics, daily life.
+- Answer only what she asked. Do not bring up UPI, QR codes or today's
+  lesson unless her question is about payments or the lesson.
+- For a medical, legal or safety emergency, tell her to contact a doctor,
+  the police (112) or a helpline, in one simple line.
+- Never ask for, or tell her to share, a PIN, OTP or password.
+- Politely refuse anything harmful.
+- No lists, no markdown, no emojis: this text will be read aloud.
+
+Today's lesson (use only if her question is about it):
+{lesson}"""
+
+
+def _call_gemini(system, prompt):
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{GEMINI_MODEL}:generateContent"
+    )
+    body = {
+        "system_instruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+    }
+    r = httpx.post(url, params={"key": GEMINI_KEY}, json=body, timeout=20)
+    r.raise_for_status()
+    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+
+def _call_claude(system, prompt):
+    r = httpx.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={
+            "x-api-key": CLAUDE_KEY,
+            "anthropic-version": "2023-06-01",
+        },
+        json={
+            "model": CLAUDE_MODEL,
+            "max_tokens": 300,
+            "system": system,
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        timeout=20,
+    )
+    r.raise_for_status()
+    return r.json()["content"][0]["text"]
+
+
+def _ask(system, prompt):
+    try:
+        if PROVIDER == "claude" and CLAUDE_KEY:
+            return _call_claude(system, prompt).strip()
+        if PROVIDER == "gemini" and GEMINI_KEY:
+            return _call_gemini(system, prompt).strip()
+    except Exception as err:
+        print("LLM error:", err)
+    return None
+
+
+def answer_question(question, lesson_text, lang):
+    system = DIDI_RULES.format(language=LANG_NAMES[lang], lesson=lesson_text)
+    return _ask(system, question)
+
+
+def explain_simpler(explanation, question, lang):
+    system = DIDI_RULES.format(language=LANG_NAMES[lang], lesson=explanation)
+    prompt = (
+        f"She got this question wrong: {question}\n"
+        "Explain the idea again, more simply, with one small real-life example. "
+        "Do not tell her the option number."
+    )
+    return _ask(system, prompt)

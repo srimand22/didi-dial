@@ -1,0 +1,85 @@
+{
+  "id": "upi_safety",
+  "title": {
+    "hi": "UPI से सुरक्षित पैसे का लेन-देन",
+    "te": "UPI తో సురక్షితంగా డబ్బు లావాదేవీలు",
+    "en": "Safe UPI payments"
+  },
+  "steps": [
+    {
+      "type": "teach",
+      "text": {
+        "hi": "UPI से आप अपने फ़ोन से तुरंत पैसे भेज और पा सकती हैं। पैसे सीधे एक बैंक खाते से दूसरे बैंक खाते में जाते हैं। इसके लिए सिर्फ़ फ़ोन नंबर या QR कोड चाहिए।",
+        "te": "UPI తో మీ ఫోన్ నుంచే వెంటనే డబ్బు పంపవచ్చు, తీసుకోవచ్చు. డబ్బు నేరుగా ఒక బ్యాంకు ఖాతా నుంచి మరో బ్యాంకు ఖాతాకు వెళ్తుంది. దీనికి ఫోన్ నంబర్ లేదా QR కోడ్ చాలు.",
+        "en": "With UPI you can send and receive money instantly from your phone. The money goes straight from one bank account to another. All you need is a phone number or a QR code."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "UPI पिन आपके बैंक की चाबी जैसा है। पिन सिर्फ़ पैसे भेजते समय डाला जाता है। अपना पिन कभी किसी को मत बताइए, बैंक वाले को भी नहीं।",
+        "te": "UPI పిన్ మీ బ్యాంకు తాళం చెవి లాంటిది. డబ్బు పంపేటప్పుడు మాత్రమే పిన్ వేయాలి. మీ పిన్ ఎవరికీ చెప్పకండి, బ్యాంకు వాళ్ళకు కూడా.",
+        "en": "Your UPI PIN is like the key to your bank. You enter it only when you send money. Never tell your PIN to anyone, not even someone from the bank."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "एक ग्राहक आपको पैसे भेज रहा है। पैसे पाने के लिए क्या आपको अपना पिन डालना होगा? हाँ के लिए 1, नहीं के लिए 2 दबाइए।",
+        "te": "ఒక కస్టమర్ మీకు డబ్బు పంపుతున్నారు. డబ్బు తీసుకోవడానికి మీరు పిన్ వేయాలా? అవును అయితే 1, కాదు అయితే 2 నొక్కండి.",
+        "en": "A customer is sending you money. Do you need to enter your PIN to receive it? Press 1 for yes, 2 for no."
+      },
+      "options": {
+        "hi": {"1": "हाँ", "2": "नहीं"},
+        "te": {"1": "అవును", "2": "కాదు"},
+        "en": {"1": "Yes", "2": "No"}
+      },
+      "answer": "2",
+      "explain": {
+        "hi": "पैसे पाने के लिए कभी पिन नहीं लगता। पिन सिर्फ़ तब डालते हैं जब पैसा आपके खाते से बाहर जा रहा हो।",
+        "te": "డబ్బు తీసుకోవడానికి ఎప్పుడూ పిన్ అవసరం లేదు. మీ ఖాతా నుంచి డబ్బు బయటకు వెళ్తున్నప్పుడు మాత్రమే పిన్ వేస్తారు.",
+        "en": "You never need a PIN to receive money. You enter the PIN only when money is leaving your account."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "धोखेबाज़ अक्सर कहते हैं, मैंने पैसे भेजे हैं, बस यह QR स्कैन करो या रिक्वेस्ट मंज़ूर करो। याद रखिए, पैसे पाने के लिए न QR स्कैन करना पड़ता है, न पिन डालना। सामान देने से पहले बैंक का मैसेज ज़रूर देखिए।",
+        "te": "మోసగాళ్ళు తరచుగా, నేను డబ్బు పంపాను, ఈ QR స్కాన్ చేయండి లేదా రిక్వెస్ట్ ఓకే చేయండి అంటారు. గుర్తుంచుకోండి, డబ్బు తీసుకోవడానికి స్కాన్ చేయాల్సిన పని లేదు, పిన్ వేయాల్సిన పని లేదు. సరుకు ఇచ్చే ముందు బ్యాంకు మెసేజ్ తప్పకుండా చూడండి.",
+        "en": "Fraudsters often say: I have sent you money, just scan this QR or approve the request. Remember, receiving money never needs a scan or a PIN. Always check the bank message before you hand over the goods."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "कोई फ़ोन करके कहता है कि वह बैंक से है और खाता ठीक करने के लिए आपका पिन माँगता है। आप क्या करेंगी? पिन बताने के लिए 1, फ़ोन काटकर पिन न बताने के लिए 2 दबाइए।",
+        "te": "ఎవరో ఫోన్ చేసి తాము బ్యాంకు నుంచి అని, మీ ఖాతా సరిచేయడానికి పిన్ కావాలని అడుగుతారు. మీరు ఏం చేస్తారు? పిన్ చెప్పడానికి 1, ఫోన్ కట్ చేసి పిన్ చెప్పకుండా ఉండడానికి 2 నొక్కండి.",
+        "en": "Someone calls saying they are from the bank and asks for your PIN to fix your account. What do you do? Press 1 to tell the PIN, 2 to cut the call and not share it."
+      },
+      "options": {
+        "hi": {"1": "पिन बताना", "2": "फ़ोन काटना और पिन न बताना"},
+        "te": {"1": "పిన్ చెప్పడం", "2": "ఫోన్ కట్ చేసి పిన్ చెప్పకపోవడం"},
+        "en": {"1": "Tell the PIN", "2": "Cut the call and keep the PIN secret"}
+      },
+      "answer": "2",
+      "explain": {
+        "hi": "बैंक कभी भी फ़ोन पर पिन या OTP नहीं माँगता। ऐसा कॉल धोखा है। फ़ोन काटिए और 1930 साइबर हेल्पलाइन पर बताइए।",
+        "te": "బ్యాంకు ఎప్పుడూ ఫోన్‌లో పిన్ లేదా OTP అడగదు. అలాంటి కాల్ మోసం. ఫోన్ కట్ చేసి 1930 సైబర్ హెల్ప్‌లైన్‌కు చెప్పండి.",
+        "en": "A bank never asks for your PIN or OTP on the phone. A call like that is fraud. Cut the call and report it to the 1930 cyber helpline."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "अपने बिज़नेस के लिए दुकान पर अपना QR कोड लगाइए। हर बिक्री के बाद बैंक का मैसेज देखिए। इससे ग्राहक का भरोसा बढ़ता है और आपकी कमाई का हिसाब भी रहता है।",
+        "te": "మీ వ్యాపారం కోసం మీ దుకాణం దగ్గర మీ QR కోడ్ పెట్టండి. ప్రతి అమ్మకం తర్వాత బ్యాంకు మెసేజ్ చూడండి. దీని వల్ల కస్టమర్లకు నమ్మకం పెరుగుతుంది, మీ సంపాదన లెక్క కూడా ఉంటుంది.",
+        "en": "For your business, put up your own QR code at your stall. After every sale, check the bank message. Customers trust you more, and you keep a record of what you earn."
+      }
+    }
+  ],
+  "recap": {
+    "hi": "आज हमने सीखा: पिन सिर्फ़ पैसे भेजने के लिए है। पैसे पाने के लिए न पिन चाहिए, न स्कैन। और बैंक कभी पिन नहीं माँगता।",
+    "te": "ఈ రోజు మనం నేర్చుకున్నది: పిన్ డబ్బు పంపడానికి మాత్రమే. డబ్బు తీసుకోవడానికి పిన్ గానీ, స్కాన్ గానీ అవసరం లేదు. బ్యాంకు ఎప్పుడూ పిన్ అడగదు.",
+    "en": "Today we learned: the PIN is only for sending money. Receiving money needs no PIN and no scan. And a bank never asks for your PIN."
+  }
+}
