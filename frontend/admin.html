@@ -43,20 +43,24 @@
 <script>
 const LANG_NAMES = { hi: "Hindi", te: "Telugu", en: "English" };
 
+// everything shown here comes from learners, so it is escaped before display
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
 function bars(el, data, names = {}) {
   const max = Math.max(1, ...Object.values(data));
   el.innerHTML = Object.entries(data).map(([key, n]) =>
-    `<div class="bar"><span>${names[key] || key}</span>
+    `<div class="bar"><span>${esc(names[key] || key)}</span>
      <div class="fill" style="width:${70 * n / max}%"></div><span>${n}</span></div>`
   ).join("") || "<p class='hint'>No data yet</p>";
 }
 
-function maskId(id) {
-  return id.startsWith("phone:") ? "📞 ••••" + id.slice(-4) : "💻 " + id.slice(-4);
-}
-
 async function refresh() {
-  const s = await (await fetch("/api/stats")).json();
+  const res = await fetch("/api/stats");
+  if (!res.ok) return;
+  const s = await res.json();
   const tiles = [
     ["Learners", s.learners],
     ["Calls / sessions", s.sessions],
@@ -73,9 +77,9 @@ async function refresh() {
   bars(document.getElementById("byChannel"), s.by_channel);
 
   document.getElementById("recent").innerHTML = s.recent.map(e => `
-    <tr><td>${new Date(e.ts * 1000).toLocaleTimeString()}</td><td>${maskId(e.user_id)}</td>
-    <td>${e.channel}</td><td>${e.kind.replace("_", " ")}</td><td>${LANG_NAMES[e.lang] || ""}</td>
-    <td>${(e.detail || "").replace(/</g, "&lt;")}</td></tr>`).join("");
+    <tr><td>${new Date(e.ts * 1000).toLocaleTimeString()}</td><td>${esc(e.user_id)}</td>
+    <td>${esc(e.channel)}</td><td>${esc(e.kind.replace("_", " "))}</td><td>${esc(LANG_NAMES[e.lang])}</td>
+    <td>${esc(e.detail)}</td></tr>`).join("");
 }
 
 refresh();

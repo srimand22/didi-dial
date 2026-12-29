@@ -49,6 +49,7 @@ PHRASES = {
         "done": "आज का पाठ पूरा हुआ! शाबाश।",
         "no_llm": "माफ़ कीजिए, दीदी अभी जवाब नहीं दे पा रही हैं। थोड़ी देर बाद फिर पूछिए।",
         "invalid": "माफ़ कीजिए, समझ नहीं आया। फिर से कोशिश कीजिए।",
+        "bye": "कोई आवाज़ नहीं आई। दीदी डायल से जुड़ने के लिए धन्यवाद, फिर मिलेंगे।",
     },
     "te": {
         "menu": "ఈ రోజు పాఠం కోసం 1 నొక్కండి. దీదీని ఏదైనా అడగడానికి 2 నొక్కండి. వ్యాపార సహాయం కోసం 4 నొక్కండి. భాష మార్చడానికి స్టార్ నొక్కండి.",
@@ -64,6 +65,7 @@ PHRASES = {
         "done": "ఈ రోజు పాఠం పూర్తయింది! శభాష్.",
         "no_llm": "క్షమించండి, దీదీ ఇప్పుడు సమాధానం చెప్పలేకపోతోంది. కాసేపటి తర్వాత మళ్ళీ అడగండి.",
         "invalid": "క్షమించండి, అర్థం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+        "bye": "ఏమీ వినిపించలేదు. దీదీ డయల్‌కు ఫోన్ చేసినందుకు ధన్యవాదాలు, మళ్ళీ కలుద్దాం.",
     },
     "en": {
         "menu": "Press 1 for today's lesson. Press 2 to ask Didi anything. Press 4 for business help. Press star to change the language.",
@@ -79,6 +81,7 @@ PHRASES = {
         "done": "You finished today's lesson! Well done.",
         "no_llm": "Sorry, Didi cannot answer right now. Please ask again in a little while.",
         "invalid": "Sorry, I didn't get that. Please try again.",
+        "bye": "I can't hear anything. Thank you for calling Didi Dial. Goodbye!",
     },
 }
 
@@ -270,7 +273,10 @@ class Tutor:
         self._log(user_id, state, "question", question[:200])
         reply = llm.answer_question(question, lesson_text(state["lang"]), state["lang"])
         if not reply:
-            return [self._say(state, "no_llm")]
+            lines = [self._say(state, "no_llm")]
+            if state["stage"] == "menu":
+                lines += self._menu(state)
+            return lines
 
         follow_up = "hint" if state["stage"] == "lesson" else "ask_more"
         if state["stage"] in ("menu", "resume"):

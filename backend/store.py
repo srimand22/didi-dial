@@ -1,13 +1,24 @@
 import json
+import os
 import sqlite3
+import threading
 import time
 from pathlib import Path
 
-DB_PATH = Path(__file__).parent / "didi.db"
+DB_PATH = os.getenv("DIDI_DB", str(Path(__file__).parent / "didi.db"))
+
+
+def mask_id(user_id):
+    """Never show a full phone number outside the database."""
+    if user_id.startswith("phone:"):
+        return "phone ••••" + user_id[-4:]
+    return "web ••" + user_id[-4:]
 
 
 class Store:
     def __init__(self, path=DB_PATH):
+        # FastAPI runs requests in several threads, so one lock guards the connection
+        self.lock = threading.Lock()
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
@@ -27,27 +38,34 @@ class Store:
         """)
 
     def get_state(self, user_id):
-        row = self.db.execute(
-            "SELECT state FROM learners WHERE user_id = ?", (user_id,)
-        ).fetchone()
+        with self.lock:
+            row = self.db.execute(
+                "SELECT state FROM learners WHERE user_id = ?", (user_id,)
+            ).fetchone()
         return json.loads(row["state"]) if row else None
 
     def save_state(self, user_id, state):
-        self.db.execute(
-            "INSERT OR REPLACE INTO learners (user_id, state) VALUES (?, ?)",
-            (user_id, json.dumps(state)),
-        )
-        self.db.commit()
+        with self.lock:
+            self.db.execute(
+                "INSERT OR REPLACE INTO learners (user_id, state) VALUES (?, ?)",
+                (user_id, json.dumps(state)),
+            )
+            self.db.commit()
 
     def log(self, user_id, channel, kind, lang=None, detail=""):
-        self.db.execute(
-            "INSERT INTO events (user_id, channel, kind, lang, detail, ts) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (user_id, channel, kind, lang, detail, time.time()),
-        )
-        self.db.commit()
+        with self.lock:
+            self.db.execute(
+                "INSERT INTO events (user_id, channel, kind, lang, detail, ts) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (user_id, channel, kind, lang, detail, time.time()),
+            )
+            self.db.commit()
 
     def stats(self):
+        with self.lock:
+            return self._stats()
+
+    def _stats(self):
         def count(sql, *args):
             return self.db.execute(sql, args).fetchone()[0]
 
@@ -66,6 +84,10 @@ class Store:
             "ORDER BY id DESC LIMIT 20"
         ).fetchall()
 
+        recent = [dict(r) for r in recent]
+        for r in recent:
+            r["user_id"] = mask_id(r["user_id"])
+
         return {
             "learners": count("SELECT COUNT(DISTINCT user_id) FROM events"),
             "sessions": count("SELECT COUNT(*) FROM events WHERE kind = 'call_start'"),
@@ -75,5 +97,5 @@ class Store:
             "quiz_accuracy": round(100 * right / answers) if answers else None,
             "by_language": {r["lang"]: r["learners"] for r in by_lang},
             "by_channel": {r["channel"]: r["learners"] for r in by_channel},
-            "recent": [dict(r) for r in recent],
+            "recent": recent,
         }

@@ -1,0 +1,122 @@
+"""Quick checks for the call flow and the safety fixes.
+Run from the project folder:  python tests/test_flow.py
+Uses a throwaway database, needs no API keys and no internet."""
+
+import base64
+import hashlib
+import hmac
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+os.environ["DIDI_DB"] = str(Path(tempfile.mkdtemp()) / "test.db")
+for key in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "ADMIN_PASSWORD", "TWILIO_AUTH_TOKEN"):
+    os.environ[key] = ""
+sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+import app as didi  # noqa: E402
+
+client = TestClient(didi.app)  # not used as a context manager, so no audio is downloaded
+
+
+def start(user, channel="web"):
+    return client.post("/api/start", json={"user_id": user, "channel": channel}).json()
+
+
+def press(user, text):
+    return client.post("/api/turn", json={"user_id": user, "text": text}).json()
+
+
+def test_full_lesson():
+    start("t1")
+    assert press("t1", "1")["stage"] == "menu"           # Hindi
+    assert press("t1", "1")["stage"] == "lesson"         # start lesson
+    press("t1", "1")
+    reply = press("t1", "1")
+    assert reply["stage"] == "quiz"
+    reply = press("t1", "1")                             # wrong once: explain again
+    assert reply["stage"] == "quiz" and len(reply["lines"]) == 3
+    assert press("t1", "2")["stage"] == "lesson"         # right answer moves on
+    press("t1", "1")
+    assert press("t1", "1")["stage"] == "lesson"         # quiz 2: answer is now 1
+    assert press("t1", "1")["stage"] == "menu"           # recap, lesson done
+
+
+def test_resume():
+    start("t2")
+    press("t2", "2")                                     # Telugu
+    press("t2", "1")
+    press("t2", "1")
+    start("t2")                                          # hang up and call again
+    assert press("t2", "2")["stage"] == "resume"
+    assert press("t2", "1")["step"] == 1
+
+
+def test_no_key_question_repeats_menu():
+    start("t3")
+    press("t3", "3")
+    reply = press("t3", "How do I price my pickles?")
+    assert "cannot answer" in reply["lines"][0]
+    assert any("Press 1" in line for line in reply["lines"])
+
+
+def test_bad_input_rejected():
+    bad_channel = client.post("/api/start", json={"user_id": "x1", "channel": "<img src=x>"})
+    assert bad_channel.status_code == 422
+    fake_caller = client.post("/api/start", json={"user_id": "phone:+919999900001"})
+    assert fake_caller.status_code == 422
+    too_long = client.post("/api/turn", json={"user_id": "x1", "text": "a" * 501})
+    assert too_long.status_code == 422
+    assert client.get("/api/tts?lang=xx&text=hi").status_code == 422
+
+
+def test_stats_hide_phone_numbers():
+    client.post("/voice/twilio", data={"From": "+919999912345"})
+    recent = client.get("/api/stats").json()["recent"]
+    assert all("+91" not in r["user_id"] for r in recent)
+    assert any(r["user_id"] == "phone ••••2345" for r in recent)
+
+
+def test_silent_caller_is_hung_up():
+    caller = {"From": "+919999955555"}
+    assert "<Gather" in client.post("/voice/twilio", data=caller).text
+    assert "<Gather" in client.post("/voice/twilio?silent=1", data=caller).text
+    last = client.post(f"/voice/twilio?silent={didi.MAX_SILENCES}", data=caller).text
+    assert "<Hangup/>" in last
+
+
+def test_admin_password():
+    didi.ADMIN_PASSWORD = "secret"
+    try:
+        assert client.get("/api/stats").status_code == 401
+        assert client.get("/admin").status_code == 401
+        assert client.get("/api/stats", auth=("admin", "wrong")).status_code == 401
+        assert client.get("/api/stats", auth=("admin", "secret")).status_code == 200
+    finally:
+        didi.ADMIN_PASSWORD = ""
+
+
+def test_twilio_signature():
+    didi.TWILIO_AUTH_TOKEN = "token123"
+    try:
+        form = {"From": "+919999900002", "Digits": "1"}
+        assert client.post("/voice/twilio", data=form).status_code == 403
+
+        url = "http://testserver/voice/twilio"
+        data = url + "".join(k + form[k] for k in sorted(form))
+        sig = base64.b64encode(hmac.new(b"token123", data.encode(), hashlib.sha1).digest()).decode()
+        ok = client.post("/voice/twilio", data=form, headers={"X-Twilio-Signature": sig})
+        assert ok.status_code == 200
+    finally:
+        didi.TWILIO_AUTH_TOKEN = ""
+
+
+if __name__ == "__main__":
+    tests = [f for name, f in sorted(globals().items()) if name.startswith("test_")]
+    for test in tests:
+        test()
+        print("ok  ", test.__name__)
+    print(f"\nAll {len(tests)} tests passed.")

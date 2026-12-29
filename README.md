@@ -26,6 +26,20 @@ export GEMINI_API_KEY=your-key    # or: ANTHROPIC_API_KEY=your-key
 
 Use Chrome for the demo: it has Hindi voices and voice input for the 🎤 Ask button.
 
+### Settings and safety
+
+Copy `.env.example` to `.env` (never commit it). Before putting the app online,
+set `ADMIN_PASSWORD`: the dashboard then asks for it (any username). For a real
+phone line also set `TWILIO_AUTH_TOKEN` and `PUBLIC_BASE_URL`, so only genuine
+Twilio requests are accepted.
+
+### Tests
+
+```bash
+python tests/test_flow.py
+```
+Runs the call flow and the safety checks on a throwaway database. No keys or internet needed.
+
 ## How it is built
 
 ```

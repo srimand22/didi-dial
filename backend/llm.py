@@ -60,7 +60,8 @@ def _call_gemini(system, prompt):
         "system_instruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
     }
-    r = httpx.post(url, params={"key": GEMINI_KEY}, json=body, timeout=20)
+    # key goes in a header, not the URL, so it never shows up in logs
+    r = httpx.post(url, headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=20)
     r.raise_for_status()
     return r.json()["candidates"][0]["content"]["parts"][0]["text"]
 
@@ -90,8 +91,10 @@ def _ask(system, prompt):
             return _call_claude(system, prompt).strip()
         if PROVIDER == "gemini" and GEMINI_KEY:
             return _call_gemini(system, prompt).strip()
+    except httpx.HTTPStatusError as err:
+        print("LLM error: HTTP", err.response.status_code)
     except Exception as err:
-        print("LLM error:", err)
+        print("LLM error:", type(err).__name__)
     return None
 
 
