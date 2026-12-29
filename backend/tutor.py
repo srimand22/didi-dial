@@ -2,7 +2,7 @@
 so a learner gets the same experience whichever way she comes in.
 
 Every call:  pick language -> (continue unfinished lesson?) -> menu
-Menu:        1 lesson, 2 ask Didi anything, 3 continue lesson, 4 business help
+Menu:        1 pick a lesson, 2 ask Didi anything, 3 continue lesson, 4 business help
 Anytime:     * change language, # main menu, or just ask a question
 """
 
@@ -12,10 +12,15 @@ from pathlib import Path
 
 import llm
 
-LESSON = json.loads(
-    (Path(__file__).parent / "lessons" / "upi_safety.json").read_text(encoding="utf-8")
-)
-STEPS = LESSON["steps"]
+# Lessons in the order Didi offers them. To add one, put its JSON file
+# in backend/lessons/ and add its id here.
+LESSON_ORDER = ["upi_safety", "pricing"]
+LESSON_DIR = Path(__file__).parent / "lessons"
+LESSONS = {
+    lid: json.loads((LESSON_DIR / f"{lid}.json").read_text(encoding="utf-8"))
+    for lid in LESSON_ORDER
+}
+LESSON_KEYS = {str(i): lid for i, lid in enumerate(LESSON_ORDER, start=1)}
 LANG_KEYS = {"1": "hi", "2": "te", "3": "en"}
 
 WELCOME_PARTS = {
@@ -36,7 +41,7 @@ WORD_TO_DIGIT = {word: digit for digit, words in SPOKEN_DIGITS.items() for word 
 
 PHRASES = {
     "hi": {
-        "menu": "आज का पाठ सुनने के लिए 1 दबाइए। दीदी से कुछ भी पूछने के लिए 2 दबाइए। बिज़नेस की मदद के लिए 4 दबाइए। भाषा बदलने के लिए स्टार दबाइए।",
+        "menu": "पाठ सुनने के लिए 1 दबाइए। दीदी से कुछ भी पूछने के लिए 2 दबाइए। बिज़नेस की मदद के लिए 4 दबाइए। भाषा बदलने के लिए स्टार दबाइए।",
         "continue": "पिछला पाठ जहाँ छोड़ा था, वहीं से सुनने के लिए 3 दबाइए।",
         "resume": "आपका पिछला पाठ अधूरा है। वहीं से शुरू करने के लिए 1, नया शुरू करने के लिए 2, मेन्यू के लिए हैश दबाइए।",
         "hint": "आगे बढ़ने के लिए 1, दोबारा सुनने के लिए 2 दबाइए। कोई सवाल हो तो पूछिए।",
@@ -46,13 +51,15 @@ PHRASES = {
         "wrong": "कोई बात नहीं, चलिए इसे आसान तरीके से समझते हैं।",
         "reveal": "सही जवाब है: {answer}।",
         "business": "बिज़नेस मदद जल्द आ रही है। तब तक आप दीदी से कुछ भी पूछ सकती हैं।",
-        "done": "आज का पाठ पूरा हुआ! शाबाश।",
+        "done": "यह पाठ पूरा हुआ! शाबाश।",
+        "pick": "कौन सा पाठ सुनना है?",
+        "pick_item": "{title} के लिए {key} दबाइए।",
         "no_llm": "माफ़ कीजिए, दीदी अभी जवाब नहीं दे पा रही हैं। थोड़ी देर बाद फिर पूछिए।",
         "invalid": "माफ़ कीजिए, समझ नहीं आया। फिर से कोशिश कीजिए।",
         "bye": "कोई आवाज़ नहीं आई। दीदी डायल से जुड़ने के लिए धन्यवाद, फिर मिलेंगे।",
     },
     "te": {
-        "menu": "ఈ రోజు పాఠం కోసం 1 నొక్కండి. దీదీని ఏదైనా అడగడానికి 2 నొక్కండి. వ్యాపార సహాయం కోసం 4 నొక్కండి. భాష మార్చడానికి స్టార్ నొక్కండి.",
+        "menu": "పాఠాలు వినడానికి 1 నొక్కండి. దీదీని ఏదైనా అడగడానికి 2 నొక్కండి. వ్యాపార సహాయం కోసం 4 నొక్కండి. భాష మార్చడానికి స్టార్ నొక్కండి.",
         "continue": "గతసారి ఆపిన చోటు నుంచి పాఠం వినడానికి 3 నొక్కండి.",
         "resume": "మీ గత పాఠం పూర్తి కాలేదు. అక్కడి నుంచి కొనసాగించడానికి 1, కొత్తగా మొదలుపెట్టడానికి 2, మెనూ కోసం హ్యాష్ నొక్కండి.",
         "hint": "ముందుకు వెళ్ళడానికి 1, మళ్ళీ వినడానికి 2 నొక్కండి. ఏదైనా సందేహం ఉంటే అడగండి.",
@@ -62,13 +69,15 @@ PHRASES = {
         "wrong": "పర్వాలేదు, దీన్ని ఇంకా సులభంగా అర్థం చేసుకుందాం.",
         "reveal": "సరైన సమాధానం: {answer}.",
         "business": "వ్యాపార సహాయం త్వరలో వస్తుంది. అప్పటివరకు దీదీని ఏదైనా అడగవచ్చు.",
-        "done": "ఈ రోజు పాఠం పూర్తయింది! శభాష్.",
+        "done": "ఈ పాఠం పూర్తయింది! శభాష్.",
+        "pick": "ఏ పాఠం వినాలనుకుంటున్నారు?",
+        "pick_item": "{title} కోసం {key} నొక్కండి.",
         "no_llm": "క్షమించండి, దీదీ ఇప్పుడు సమాధానం చెప్పలేకపోతోంది. కాసేపటి తర్వాత మళ్ళీ అడగండి.",
         "invalid": "క్షమించండి, అర్థం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
         "bye": "ఏమీ వినిపించలేదు. దీదీ డయల్‌కు ఫోన్ చేసినందుకు ధన్యవాదాలు, మళ్ళీ కలుద్దాం.",
     },
     "en": {
-        "menu": "Press 1 for today's lesson. Press 2 to ask Didi anything. Press 4 for business help. Press star to change the language.",
+        "menu": "Press 1 to choose a lesson. Press 2 to ask Didi anything. Press 4 for business help. Press star to change the language.",
         "continue": "Press 3 to continue your lesson from where you stopped.",
         "resume": "Your last lesson is not finished. Press 1 to continue, 2 to start again, or hash for the menu.",
         "hint": "Press 1 to go on, 2 to hear it again. You can also ask me a question.",
@@ -78,7 +87,9 @@ PHRASES = {
         "wrong": "No problem, let's understand it in an easier way.",
         "reveal": "The right answer is: {answer}.",
         "business": "Business help is coming soon. Until then, you can ask Didi anything.",
-        "done": "You finished today's lesson! Well done.",
+        "done": "You finished this lesson! Well done.",
+        "pick": "Which lesson would you like?",
+        "pick_item": "Press {key} for {title}.",
         "no_llm": "Sorry, Didi cannot answer right now. Please ask again in a little while.",
         "invalid": "Sorry, I didn't get that. Please try again.",
         "bye": "I can't hear anything. Thank you for calling Didi Dial. Goodbye!",
@@ -86,23 +97,33 @@ PHRASES = {
 }
 
 
+def pick_lines(lang):
+    items = [
+        PHRASES[lang]["pick_item"].format(key=key, title=LESSONS[lid]["title"][lang])
+        for key, lid in LESSON_KEYS.items()
+    ]
+    return [PHRASES[lang]["pick"], " ".join(items)]
+
+
 def fixed_lines():
     """Every line Didi says that never changes, as (text, lang) pairs."""
     lines = [(text, lang) for lang, text in WELCOME_PARTS.items()]
     for lang in LANG_KEYS.values():
         lines += [(t, lang) for t in PHRASES[lang].values() if "{" not in t]
-        lines.append((LESSON["recap"][lang], lang))
-        for step in STEPS:
-            if step["type"] == "teach":
-                lines.append((step["text"][lang], lang))
-            else:
-                lines += [(step["question"][lang], lang), (step["explain"][lang], lang)]
+        lines += [(t, lang) for t in pick_lines(lang)]
+        for lesson in LESSONS.values():
+            lines.append((lesson["recap"][lang], lang))
+            for step in lesson["steps"]:
+                if step["type"] == "teach":
+                    lines.append((step["text"][lang], lang))
+                else:
+                    lines += [(step["question"][lang], lang), (step["explain"][lang], lang)]
     return lines
 
 
-def lesson_text(lang):
+def lesson_text(lesson_id, lang):
     parts = []
-    for step in STEPS:
+    for step in LESSONS[lesson_id]["steps"]:
         parts.append(step["text"][lang] if step["type"] == "teach" else step["explain"][lang])
     return "\n".join(parts)
 
@@ -137,8 +158,10 @@ class Tutor:
         state = {
             "stage": "lang",
             "lang": None,
+            "lesson": old.get("lesson", LESSON_ORDER[0]),
             "step": old.get("step", 0),
             "unfinished": old.get("unfinished", False),
+            "done": old.get("done", []),
             "tries": 0,
             "channel": channel,
         }
@@ -149,6 +172,9 @@ class Tutor:
         state = self.store.get_state(user_id)
         if state is None:
             return self.start(user_id, "web")
+        if state.get("lesson") not in LESSONS:  # saved before lessons existed, or lesson removed
+            state.update(lesson=LESSON_ORDER[0], step=0, unfinished=False)
+        state.setdefault("done", [])
 
         text = to_key(text or "")
 
@@ -185,8 +211,8 @@ class Tutor:
         if text == "3" and state.get("unfinished"):
             return self._go_to_step(state, state["step"])
         if text == "1":
-            self._log(user_id, state, "lesson_start")
-            return self._go_to_step(state, 0)
+            state["stage"] = "pick"
+            return pick_lines(state["lang"])
         if text == "2":
             state["stage"] = "ask"
             return [self._say(state, "ask")]
@@ -195,11 +221,18 @@ class Tutor:
             return [self._say(state, "business")] + self._menu(state)
         return [self._say(state, "invalid")] + self._menu(state)
 
+    def _on_pick(self, user_id, state, text):
+        if text not in LESSON_KEYS:
+            return [self._say(state, "invalid")] + pick_lines(state["lang"])
+        state["lesson"] = LESSON_KEYS[text]
+        self._log(user_id, state, "lesson_start", state["lesson"])
+        return self._go_to_step(state, 0)
+
     def _on_resume(self, user_id, state, text):
         if text == "1":
             return self._go_to_step(state, state["step"])
         if text == "2":
-            self._log(user_id, state, "lesson_start")
+            self._log(user_id, state, "lesson_start", state["lesson"])
             return self._go_to_step(state, 0)
         return [self._say(state, "resume")]
 
@@ -216,7 +249,7 @@ class Tutor:
 
     def _on_quiz(self, user_id, state, text):
         lang = state["lang"]
-        quiz = STEPS[state["step"]]
+        quiz = self._steps(state)[state["step"]]
 
         if text and not is_key(text):
             answer = self._answer_question(user_id, state, text)[0]
@@ -244,19 +277,22 @@ class Tutor:
 
     def _go_to_step(self, state, index, user_id=None):
         lang = state["lang"]
+        lesson = LESSONS[state["lesson"]]
         state["tries"] = 0
 
-        if index >= len(STEPS):
+        if index >= len(lesson["steps"]):
             state["stage"] = "menu"
             state["step"] = 0
             state["unfinished"] = False
+            if state["lesson"] not in state["done"]:
+                state["done"].append(state["lesson"])
             if user_id:
-                self._log(user_id, state, "lesson_done")
-            return [LESSON["recap"][lang], self._say(state, "done"), self._say(state, "menu")]
+                self._log(user_id, state, "lesson_done", state["lesson"])
+            return [lesson["recap"][lang], self._say(state, "done"), self._say(state, "menu")]
 
         state["step"] = index
         state["unfinished"] = True
-        step = STEPS[index]
+        step = lesson["steps"][index]
         if step["type"] == "quiz":
             state["stage"] = "quiz"
             return [step["question"][lang]]
@@ -271,7 +307,7 @@ class Tutor:
             state["stage"] = "ask"
 
         self._log(user_id, state, "question", question[:200])
-        reply = llm.answer_question(question, lesson_text(state["lang"]), state["lang"])
+        reply = llm.answer_question(question, lesson_text(state["lesson"], state["lang"]), state["lang"])
         if not reply:
             lines = [self._say(state, "no_llm")]
             if state["stage"] == "menu":
@@ -288,6 +324,9 @@ class Tutor:
             return [self._say(state, "continue"), self._say(state, "menu")]
         return [self._say(state, "menu")]
 
+    def _steps(self, state):
+        return LESSONS[state["lesson"]]["steps"]
+
     def _say(self, state, key):
         return PHRASES[state["lang"]][key]
 
@@ -296,10 +335,14 @@ class Tutor:
 
     def _reply(self, user_id, state, lines):
         self.store.save_state(user_id, state)
-        return {
+        lang = state["lang"] or "hi"
+        reply = {
             "lines": lines,
-            "lang": state["lang"] or "hi",
+            "lang": lang,
             "stage": state["stage"],
             "step": state["step"],
-            "total_steps": len(STEPS),
+            "total_steps": len(self._steps(state)),
         }
+        if state["stage"] == "pick":
+            reply["choices"] = [[k, LESSONS[lid]["title"][lang]] for k, lid in LESSON_KEYS.items()]
+        return reply

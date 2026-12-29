@@ -56,7 +56,7 @@ frontend/
 ```
 
 **Call flow:** language pick (1 Hindi, 2 Telugu, 3 English) → menu
-(1 lesson, 4 business help) → lesson parts (1 next, 2 repeat, or ask a
+(1 pick a lesson, 2 ask Didi, 4 business help) → lesson parts (1 next, 2 repeat, or ask a
 question) → keypad quiz → wrong once: simpler explanation and try again →
 wrong twice: answer revealed → recap. Hang up anytime; the next call asks
 "continue or start again".
@@ -73,9 +73,12 @@ main demo. Exotel is the India-friendly option for a later version.
 
 ## Add a new lesson
 
-Copy `backend/lessons/upi_safety.json`, keep the same shape (`teach` and
-`quiz` steps, text in `hi`, `te`, `en`). A native speaker should check
-the Hindi and Telugu before the demo.
+1. Copy `backend/lessons/pricing.json` to a new file, e.g. `savings.json`, and keep
+   the same shape (`teach` and `quiz` steps, text in `hi`, `te`, `en`, quiz options `1`/`2`).
+2. Add its id to `LESSON_ORDER` at the top of `backend/tutor.py`.
+3. Run `python tests/test_flow.py`. A native speaker should check the Hindi and Telugu.
+
+Current lessons: 1. Safe UPI payments, 2. Pricing your product.
 
 ## Team split (suggested)
 

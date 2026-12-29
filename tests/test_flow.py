@@ -33,7 +33,8 @@ def press(user, text):
 def test_full_lesson():
     start("t1")
     assert press("t1", "1")["stage"] == "menu"           # Hindi
-    assert press("t1", "1")["stage"] == "lesson"         # start lesson
+    assert press("t1", "1")["stage"] == "pick"           # lesson list
+    assert press("t1", "1")["stage"] == "lesson"         # lesson 1: UPI
     press("t1", "1")
     reply = press("t1", "1")
     assert reply["stage"] == "quiz"
@@ -50,9 +51,47 @@ def test_resume():
     press("t2", "2")                                     # Telugu
     press("t2", "1")
     press("t2", "1")
+    press("t2", "1")
     start("t2")                                          # hang up and call again
     assert press("t2", "2")["stage"] == "resume"
     assert press("t2", "1")["step"] == 1
+
+
+def test_pricing_lesson():
+    start("t4")
+    press("t4", "3")                                     # English
+    reply = press("t4", "1")
+    assert reply["stage"] == "pick" and len(reply["choices"]) == 2
+    assert "Pricing" in reply["lines"][1]
+    assert press("t4", "9")["stage"] == "pick"           # wrong key: list again
+    reply = press("t4", "2")                             # lesson 2: pricing
+    assert reply["stage"] == "lesson" and "cost" in reply["lines"][0]
+    press("t4", "1")
+    assert press("t4", "1")["stage"] == "quiz"
+    assert press("t4", "1")["stage"] == "lesson"         # 30 rupees is right
+    assert press("t4", "1")["stage"] == "quiz"
+    assert press("t4", "2")["stage"] == "lesson"         # loss is right
+    reply = press("t4", "1")
+    assert reply["stage"] == "menu" and "never sell below" in reply["lines"][0]
+    assert didi.store.get_state("t4")["done"] == ["pricing"]
+
+
+def test_resume_keeps_the_right_lesson():
+    start("t5")
+    press("t5", "3")
+    press("t5", "1")
+    press("t5", "2")                                     # pricing lesson
+    press("t5", "1")
+    start("t5")
+    press("t5", "3")
+    reply = press("t5", "1")                             # continue
+    assert "Divide the total cost" in reply["lines"][0]
+
+
+def test_old_saved_state_still_works():
+    didi.store.save_state("t6", {"stage": "lesson", "lang": "en", "step": 3,
+                                 "unfinished": True, "tries": 0, "channel": "web"})
+    assert press("t6", "1")["stage"] in ("lesson", "quiz")
 
 
 def test_no_key_question_repeats_menu():

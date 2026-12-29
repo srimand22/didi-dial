@@ -1,6 +1,6 @@
 # Didi Dial: Project Status
 
-Last updated: 29 Dec 2026 (branch `claude/hardening`)
+Last updated: 29 Dec 2026 (branch `claude/lessons`)
 Deadline: submission window 1-3 Jan 2027 (target: 2 Jan)
 
 ## Architecture
@@ -32,6 +32,8 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 - Safety fixes (claude/hardening): admin password, masked phone numbers, input checks,
   Twilio signature check, hang up after 3 silences, Gemini key kept out of URLs and logs,
   speech endpoint limits, thread-safe database, test script
+- Lesson catalog (claude/lessons): "pick a lesson" menu, progress and resume per lesson,
+  completed lessons saved; lesson 2 "Pricing your product" in Hindi, Telugu, English
 
 ## In progress
 
@@ -39,7 +41,7 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 
 ## Pending
 
-- Several lessons + lesson 2 (pricing your product)
+- Lesson 3 (e.g. saving money); native-speaker check of lesson 2
 - Business assistant (price calculator + Business Didi on website and "press 4")
 - Real-call test on Twilio (voices, Hindi/Telugu speech recognition)
 - Deployment, native-speaker check of Hindi and Telugu text

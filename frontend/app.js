@@ -207,7 +207,7 @@ let chatStarted = false;
 
 const QUICK_KEYS = {
   lang: [["1", "हिंदी"], ["2", "తెలుగు"], ["3", "English"]],
-  menu: [["1", "Today's lesson"], ["2", "Ask Didi anything"], ["4", "Business help"]],
+  menu: [["1", "Lessons"], ["2", "Ask Didi anything"], ["4", "Business help"]],
   resume: [["1", "Continue"], ["2", "Start again"]],
   lesson: [["1", "Next ▶"], ["2", "Repeat ↺"]],
   quiz: [["1", "1"], ["2", "2"]],
@@ -226,7 +226,7 @@ function addMessage(text, who) {
 function showChatReply(reply) {
   reply.lines.forEach(line => addMessage(line, "didi"));
   quick.innerHTML = "";
-  const keys = QUICK_KEYS[reply.stage] || [];
+  const keys = reply.choices || QUICK_KEYS[reply.stage] || [];   // lesson list comes from the server
   const extra = reply.stage === "lang" ? [] : ALWAYS_KEYS;
   keys.concat(extra).forEach(([key, label]) => {
     const b = document.createElement("button");
