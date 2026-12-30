@@ -56,8 +56,11 @@ input, select, textarea {
 }
 .nav a span { font-size: 20px; }
 .nav a.on { color: var(--brand); background: var(--brand-soft); }
+.top-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.top-right select { padding: 6px 10px; font-size: 14px; border-radius: 99px; background: var(--card); }
+.nav a b { font-weight: 400; }
 .install {
-  margin-left: auto; border: 1px solid var(--brand); color: var(--brand); background: transparent;
+  border: 1px solid var(--brand); color: var(--brand); background: transparent;
   border-radius: 99px; padding: 6px 14px; font-size: 14px;
 }
 
@@ -107,8 +110,12 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; }
 .tile b { font-family: "Baloo 2", sans-serif; font-size: 20px; }
 .tile small { color: var(--muted); font-size: 14px; line-height: 1.4; }
 .lessons-strip { text-align: center; }
-.chips-static { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
-.chips-static span { background: var(--brand-soft); border-radius: 99px; padding: 8px 14px; font-size: 15px; }
+.lesson-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 12px; }
+.lesson-chips button {
+  background: var(--brand-soft); border: 1px solid #fdba74; color: var(--ink);
+  border-radius: 99px; padding: 10px 18px; font-size: 15px;
+}
+.lesson-chips button:hover { background: #fed7aa; }
 
 /* phone simulator */
 .call-layout { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; align-items: flex-start; }
@@ -217,7 +224,6 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; }
 .link-btn { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 20px; }
 
 /* business */
-.biz-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .biz { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .biz-chat { min-height: 420px; }
 .biz-chat .messages { padding: 4px 0; max-height: 360px; }

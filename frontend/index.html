@@ -11,20 +11,27 @@
 <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=8">
+<link rel="stylesheet" href="/static/style.css?v=9">
 </head>
 <body>
 
 <header class="topbar">
   <a class="brand" href="#home">Didi Dial</a>
   <nav class="nav" id="nav">
-    <a href="#home" data-view="home"><span>🏠</span>Home</a>
-    <a href="#call" data-view="call"><span>📞</span>Call</a>
-    <a href="#chat" data-view="chat"><span>💬</span>Chat</a>
-    <a href="#voice" data-view="voice"><span>🎙️</span>Voice</a>
-    <a href="#business" data-view="business"><span>💼</span>Business</a>
+    <a href="#home" data-view="home"><span>🏠</span><b data-i18n="nav_home">Home</b></a>
+    <a href="#call" data-view="call"><span>📞</span><b data-i18n="nav_call">Call</b></a>
+    <a href="#chat" data-view="chat"><span>💬</span><b data-i18n="nav_chat">Chat</b></a>
+    <a href="#voice" data-view="voice"><span>🎙️</span><b data-i18n="nav_voice">Voice</b></a>
+    <a href="#business" data-view="business"><span>💼</span><b data-i18n="nav_business">Business</b></a>
   </nav>
-  <button class="install" id="installBtn" hidden>Install app</button>
+  <div class="top-right">
+    <select id="uiLang" aria-label="Language">
+      <option value="hi">हिंदी</option>
+      <option value="te">తెలుగు</option>
+      <option value="en">English</option>
+    </select>
+    <button class="install" id="installBtn" data-i18n="install" hidden>Install app</button>
+  </div>
 </header>
 
 <div class="announcement" id="announcement" hidden></div>
@@ -34,36 +41,35 @@
   <!-- home -->
   <section class="view" id="view-home">
     <div class="hero">
-      <h1>Learn and earn,<br>with an elder sister on call.</h1>
-      <p>Didi teaches money safety and small-business skills in <b>Hindi, Telugu or English</b>.
-        No smartphone? Give a missed call and Didi calls you back. Have a phone or laptop?
-        Chat or talk to her right here.</p>
+      <h1 data-i18n="hero_title">Learn and earn, with an elder sister on call.</h1>
+      <p data-i18n="hero_text"></p>
       <div class="hero-langs">
         <span lang="hi">नमस्ते, मैं दीदी हूँ</span>
         <span lang="te">నమస్తే, నేను దీదీ</span>
-        <span>Hello, I’m Didi</span>
+        <span lang="en">Hello, I’m Didi</span>
       </div>
     </div>
 
     <div class="tiles">
-      <a class="tile" href="#call"><span class="tile-icon">📞</span><b>Call Didi</b>
-        <small>See how a missed call works on any phone, or get a real call.</small></a>
-      <a class="tile" href="#chat"><span class="tile-icon">💬</span><b>Chat with Didi</b>
-        <small>Ask anything, or take a lesson in text.</small></a>
-      <a class="tile" href="#voice"><span class="tile-icon">🎙️</span><b>Talk to Didi</b>
-        <small>Hands-free voice assistant: just speak.</small></a>
-      <a class="tile" href="#business"><span class="tile-icon">💼</span><b>Business help</b>
-        <small>Work out your selling price and get business advice.</small></a>
+      <a class="tile" href="#call"><span class="tile-icon">📞</span><b data-i18n="tile_call"></b>
+        <small data-i18n="tile_call_sub"></small></a>
+      <a class="tile" href="#chat"><span class="tile-icon">💬</span><b data-i18n="tile_chat"></b>
+        <small data-i18n="tile_chat_sub"></small></a>
+      <a class="tile" href="#voice"><span class="tile-icon">🎙️</span><b data-i18n="tile_voice"></b>
+        <small data-i18n="tile_voice_sub"></small></a>
+      <a class="tile" href="#business"><span class="tile-icon">💼</span><b data-i18n="tile_business"></b>
+        <small data-i18n="tile_business_sub"></small></a>
     </div>
 
     <div class="lessons-strip">
-      <h2>Lessons</h2>
-      <div class="chips-static">
-        <span>🔒 Safe UPI payments</span>
-        <span>🏷️ Pricing your product</span>
-        <span>🐷 Saving money safely</span>
+      <h2 data-i18n="lessons">Lessons</h2>
+      <p class="muted" data-i18n="lessons_tap"></p>
+      <div class="lesson-chips">
+        <button data-lesson="1" data-i18n="lesson_1"></button>
+        <button data-lesson="2" data-i18n="lesson_2"></button>
+        <button data-lesson="3" data-i18n="lesson_3"></button>
       </div>
-      <p class="muted">Coming soon: government schemes, tailoring, beauty work, and more languages.</p>
+      <p class="muted" data-i18n="coming_soon"></p>
     </div>
   </section>
 
@@ -72,10 +78,10 @@
     <div class="call-layout">
       <div class="phone">
         <div class="screen">
-          <div class="call-status" id="callStatus">Give a missed call to start</div>
+          <div class="call-status" id="callStatus" data-i18n="call_start"></div>
           <div class="caption" id="caption">Didi Dial · 040-4590-0495</div>
           <div class="progress"><div id="phoneProgress"></div></div>
-          <div class="keys-help">✱ Language · # Menu · 🎤 Ask anytime</div>
+          <div class="keys-help" data-i18n="keys_help"></div>
         </div>
 
         <div class="keypad" id="keypad">
@@ -86,16 +92,16 @@
         </div>
 
         <div class="call-actions">
-          <button class="call-btn" id="callBtn">📞 Missed call</button>
-          <button class="mic-btn" id="micBtn" title="Ask Didi a question" disabled>🎤 Ask</button>
-          <button class="end-btn" id="endBtn" disabled>End</button>
+          <button class="call-btn" id="callBtn" data-i18n="btn_missed"></button>
+          <button class="mic-btn" id="micBtn" data-i18n="btn_ask" disabled></button>
+          <button class="end-btn" id="endBtn" data-i18n="btn_end" disabled></button>
         </div>
 
         <!-- incoming call screen -->
         <div class="incoming" id="incoming" hidden>
           <div class="incoming-avatar">दी</div>
           <div class="incoming-name">Didi Dial</div>
-          <div class="incoming-sub">is calling you…</div>
+          <div class="incoming-sub" data-i18n="incoming"></div>
           <div class="incoming-actions">
             <button class="decline" id="declineBtn" aria-label="Decline">✕</button>
             <button class="accept" id="acceptBtn" aria-label="Accept">📞</button>
@@ -105,23 +111,23 @@
 
       <div class="side">
         <div class="card">
-          <h3>How a call works</h3>
+          <h3 data-i18n="how_title"></h3>
           <ol>
-            <li>She gives a <b>missed call</b>. It’s free for her.</li>
-            <li>Didi <b>calls back</b> and asks her language.</li>
-            <li>A short lesson, then a <b>question</b> on the keypad.</li>
-            <li>Wrong answer? Didi <b>explains again, more simply</b>.</li>
-            <li>She can <b>ask anything by voice</b>.</li>
-            <li>Hang up anytime; the next call <b>resumes</b>.</li>
+            <li data-i18n="how_1"></li>
+            <li data-i18n="how_2"></li>
+            <li data-i18n="how_3"></li>
+            <li data-i18n="how_4"></li>
+            <li data-i18n="how_5"></li>
+            <li data-i18n="how_6"></li>
           </ol>
-          <p class="muted">Turn your sound on.</p>
+          <p class="muted" data-i18n="sound_on"></p>
         </div>
 
         <form class="card" id="realCallForm" hidden>
-          <h3>Get a real call</h3>
-          <p class="muted">Didi will call this phone and teach you on a normal call.</p>
+          <h3 data-i18n="real_title"></h3>
+          <p class="muted" data-i18n="real_sub"></p>
           <input id="realCallPhone" type="tel" placeholder="+91 98765 43210" required>
-          <button>Call my phone</button>
+          <button data-i18n="real_btn"></button>
           <p class="result" id="realCallResult" hidden></p>
         </form>
       </div>
@@ -133,24 +139,17 @@
     <div class="chat-panel">
       <div class="chat-head">
         <div class="segmented" id="chatMode">
-          <button data-mode="ask" class="on">Ask anything</button>
-          <button data-mode="lessons">Lessons</button>
+          <button data-mode="ask" class="on" data-i18n="mode_ask"></button>
+          <button data-mode="lessons" data-i18n="mode_lessons"></button>
         </div>
-        <div class="chat-tools">
-          <select id="chatLang" aria-label="Language">
-            <option value="hi">हिंदी</option>
-            <option value="te">తెలుగు</option>
-            <option value="en">English</option>
-          </select>
-          <button class="icon-btn" id="speakToggle" title="Read Didi's replies aloud">🔇</button>
-        </div>
+        <button class="icon-btn" id="speakToggle" data-i18n-title="read_aloud">🔇</button>
       </div>
       <div class="messages" id="messages"></div>
       <div class="quick" id="quick"></div>
       <form class="composer" id="chatForm">
-        <button type="button" class="icon-btn" id="chatMic" title="Speak">🎤</button>
-        <input id="chatText" placeholder="Message Didi…" autocomplete="off" maxlength="500">
-        <button class="send">Send</button>
+        <button type="button" class="icon-btn" id="chatMic">🎤</button>
+        <input id="chatText" data-i18n-ph="ph_ask" autocomplete="off" maxlength="500">
+        <button class="send">➤</button>
       </form>
     </div>
   </section>
@@ -158,51 +157,39 @@
   <!-- voice assistant -->
   <section class="view" id="view-voice" hidden>
     <div class="voice">
-      <select id="voiceLang" aria-label="Language">
-        <option value="hi">हिंदी</option>
-        <option value="te">తెలుగు</option>
-        <option value="en">English</option>
-      </select>
       <button class="orb" id="orb" aria-label="Talk to Didi"><span>🎙️</span></button>
-      <p class="voice-state" id="voiceState">Tap and start talking</p>
+      <p class="voice-state" id="voiceState" data-i18n="voice_idle"></p>
       <p class="voice-heard" id="voiceHeard"></p>
       <p class="voice-reply" id="voiceReply"></p>
-      <button class="link-btn" id="voiceStop" hidden>Stop</button>
-      <p class="muted small">Works best in Chrome. Didi listens, answers aloud, then listens again.</p>
+      <button class="link-btn" id="voiceStop" data-i18n="voice_stop" hidden></button>
+      <p class="muted small" data-i18n="voice_note"></p>
     </div>
   </section>
 
   <!-- business -->
   <section class="view" id="view-business" hidden>
-    <div class="biz-head">
-      <h2>Business help</h2>
-      <select id="bizLang" aria-label="Language">
-        <option value="hi">हिंदी</option>
-        <option value="te">తెలుగు</option>
-        <option value="en" selected>English</option>
-      </select>
-    </div>
+    <h2 data-i18n="biz_title"></h2>
     <div class="biz">
       <form class="card" id="priceForm">
-        <h3>What price should I sell at?</h3>
-        <label>Total cost of making everything (₹)
+        <h3 data-i18n="price_title"></h3>
+        <label><span data-i18n="price_cost"></span>
           <input id="totalCost" type="number" min="1" step="any" required placeholder="1000"></label>
-        <label>How many pieces did you make?
+        <label><span data-i18n="price_pieces"></span>
           <input id="pieces" type="number" min="1" step="1" required placeholder="20"></label>
-        <label>Profit you want on each piece (%)
+        <label><span data-i18n="price_margin"></span>
           <input id="margin" type="number" min="0" max="300" step="any" value="30"></label>
-        <button>Work out my price</button>
+        <button data-i18n="price_btn"></button>
         <p class="result" id="priceResult" hidden></p>
       </form>
 
       <div class="card biz-chat">
-        <h3>Ask Business Didi</h3>
+        <h3 data-i18n="biz_ask_title"></h3>
         <div class="messages small-msgs" id="bizMessages">
-          <div class="msg didi">Ask me about pricing, keeping accounts, selling more, or saving your profit.</div>
+          <div class="msg didi" data-i18n="biz_intro"></div>
         </div>
         <form class="composer" id="askForm">
-          <input id="bizQuestion" placeholder="How do I sell more pickles?" maxlength="400" required autocomplete="off">
-          <button class="send">Ask</button>
+          <input id="bizQuestion" data-i18n-ph="biz_ph" maxlength="400" required autocomplete="off">
+          <button class="send" data-i18n="biz_btn"></button>
         </form>
       </div>
     </div>
@@ -212,9 +199,10 @@
 
 <footer>Team Setu · GHCI 27 Hackathon · <a href="/admin">Admin</a></footer>
 
-<script src="/static/app.js?v=8"></script>
-<script src="/static/call.js?v=8"></script>
-<script src="/static/chat.js?v=8"></script>
-<script src="/static/business.js?v=8"></script>
+<script src="/static/i18n.js?v=9"></script>
+<script src="/static/app.js?v=9"></script>
+<script src="/static/call.js?v=9"></script>
+<script src="/static/chat.js?v=9"></script>
+<script src="/static/business.js?v=9"></script>
 </body>
 </html>

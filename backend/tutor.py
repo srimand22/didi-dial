@@ -43,7 +43,7 @@ PHRASES = {
     "hi": {
         "menu": "पाठ सुनने के लिए 1 दबाइए। दीदी से कुछ भी पूछने के लिए 2 दबाइए। बिज़नेस की मदद के लिए 4 दबाइए। भाषा बदलने के लिए स्टार दबाइए।",
         "continue": "पिछला पाठ जहाँ छोड़ा था, वहीं से सुनने के लिए 3 दबाइए।",
-        "resume": "आपका पिछला पाठ अधूरा है। वहीं से शुरू करने के लिए 1, नया शुरू करने के लिए 2, मेन्यू के लिए हैश दबाइए।",
+        "resume": "आपका पाठ \"{title}\" अधूरा है। वहीं से शुरू करने के लिए 1, दूसरा पाठ चुनने के लिए 2, मेन्यू के लिए हैश दबाइए।",
         "hint": "आगे बढ़ने के लिए 1, दोबारा सुनने के लिए 2 दबाइए। कोई सवाल हो तो पूछिए।",
         "ask": "पूछिए, आपका क्या सवाल है? आप हिंदी या अंग्रेज़ी मिलाकर भी बोल सकती हैं। मेन्यू के लिए हैश दबाइए।",
         "ask_more": "और कुछ पूछना हो तो पूछिए। मेन्यू के लिए हैश दबाइए।",
@@ -68,7 +68,7 @@ PHRASES = {
     "te": {
         "menu": "పాఠాలు వినడానికి 1 నొక్కండి. దీదీని ఏదైనా అడగడానికి 2 నొక్కండి. వ్యాపార సహాయం కోసం 4 నొక్కండి. భాష మార్చడానికి స్టార్ నొక్కండి.",
         "continue": "గతసారి ఆపిన చోటు నుంచి పాఠం వినడానికి 3 నొక్కండి.",
-        "resume": "మీ గత పాఠం పూర్తి కాలేదు. అక్కడి నుంచి కొనసాగించడానికి 1, కొత్తగా మొదలుపెట్టడానికి 2, మెనూ కోసం హ్యాష్ నొక్కండి.",
+        "resume": "మీ పాఠం \"{title}\" పూర్తి కాలేదు. అక్కడి నుంచి కొనసాగించడానికి 1, వేరే పాఠం ఎంచుకోవడానికి 2, మెనూ కోసం హ్యాష్ నొక్కండి.",
         "hint": "ముందుకు వెళ్ళడానికి 1, మళ్ళీ వినడానికి 2 నొక్కండి. ఏదైనా సందేహం ఉంటే అడగండి.",
         "ask": "అడగండి, మీ ప్రశ్న ఏమిటి? తెలుగు, ఇంగ్లీష్ కలిపి కూడా మాట్లాడవచ్చు. మెనూ కోసం హ్యాష్ నొక్కండి.",
         "ask_more": "ఇంకా ఏదైనా అడగాలంటే అడగండి. మెనూ కోసం హ్యాష్ నొక్కండి.",
@@ -93,7 +93,7 @@ PHRASES = {
     "en": {
         "menu": "Press 1 to choose a lesson. Press 2 to ask Didi anything. Press 4 for business help. Press star to change the language.",
         "continue": "Press 3 to continue your lesson from where you stopped.",
-        "resume": "Your last lesson is not finished. Press 1 to continue, 2 to start again, or hash for the menu.",
+        "resume": "Your lesson \"{title}\" is not finished. Press 1 to continue, 2 to choose a lesson, or hash for the menu.",
         "hint": "Press 1 to go on, 2 to hear it again. You can also ask me a question.",
         "ask": "Go ahead, what is your question? Press hash for the menu.",
         "ask_more": "Ask me anything else, or press hash for the menu.",
@@ -227,7 +227,7 @@ class Tutor:
 
         if state.get("unfinished"):
             state["stage"] = "resume"
-            return [self._say(state, "resume")]
+            return [self._resume_line(state)]
         state["stage"] = "menu"
         return self._menu(state)
 
@@ -256,10 +256,10 @@ class Tutor:
     def _on_resume(self, user_id, state, text):
         if text == "1":
             return self._go_to_step(state, state["step"])
-        if text == "2":
-            self._log(user_id, state, "lesson_start", state["lesson"])
-            return self._go_to_step(state, 0)
-        return [self._say(state, "resume")]
+        if text == "2":   # show the lesson list, never restart a lesson on its own
+            state["stage"] = "pick"
+            return pick_lines(state["lang"])
+        return [self._resume_line(state)]
 
     def _on_ask(self, user_id, state, text):
         # a key pressed while in "ask Didi anything" mode
@@ -401,6 +401,10 @@ class Tutor:
         if state.get("unfinished"):
             return [self._say(state, "continue"), self._say(state, "menu")]
         return [self._say(state, "menu")]
+
+    def _resume_line(self, state):
+        title = LESSONS[state["lesson"]]["title"][state["lang"]]
+        return PHRASES[state["lang"]]["resume"].format(title=title)
 
     def _steps(self, state):
         return LESSONS[state["lesson"]]["steps"]

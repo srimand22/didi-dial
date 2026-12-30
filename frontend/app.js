@@ -104,9 +104,7 @@ function listenOnce(lang, handlers) {
 }
 
 function micErrorText(error) {
-  return error === "not-allowed"
-    ? "Microphone is blocked. Allow it from the icon at the left of the address bar."
-    : "Didn't catch that. Please try again.";
+  return t(error === "not-allowed" ? "mic_blocked" : "mic_retry");
 }
 
 // ---------- navigation ----------
@@ -125,6 +123,13 @@ function showView() {
 
 window.addEventListener("hashchange", showView);
 document.addEventListener("DOMContentLoaded", showView);
+
+// ---------- one language for the whole site ----------
+
+const uiLangPicker = document.getElementById("uiLang");
+uiLangPicker.value = uiLang;
+uiLangPicker.onchange = () => setUiLang(uiLangPicker.value);
+applyUiText();
 
 // ---------- announcement from the admin page ----------
 

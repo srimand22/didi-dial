@@ -1,6 +1,5 @@
 // Business help: price calculator (no AI needed) and "Ask Business Didi".
 
-const bizLang = document.getElementById("bizLang");
 const bizMessages = document.getElementById("bizMessages");
 
 function addBizMessage(text, who) {
@@ -19,9 +18,9 @@ document.getElementById("priceForm").onsubmit = async event => {
     total_cost: Number(document.getElementById("totalCost").value),
     pieces: Number(document.getElementById("pieces").value),
     margin: Number(document.getElementById("margin").value || 0),
-    lang: bizLang.value,
+    lang: uiLang,
   });
-  result.textContent = plan ? plan.message : "Please check the numbers and try again.";
+  result.textContent = plan ? plan.message : t("price_check");
   result.hidden = false;
 };
 
@@ -32,8 +31,8 @@ document.getElementById("askForm").onsubmit = async event => {
   if (!question) return;
   input.value = "";
   addBizMessage(question, "me");
-  const typing = addBizMessage("Didi is typing…", "didi typing");
-  const reply = await postJson("/api/business/ask", { question, lang: bizLang.value });
+  const typing = addBizMessage(t("typing"), "didi typing");
+  const reply = await postJson("/api/business/ask", { question, lang: uiLang });
   typing.remove();
-  addBizMessage(reply ? reply.answer : "Something went wrong. Please try again.", "didi");
+  addBizMessage(reply ? reply.answer : t("biz_error"), "didi");
 };

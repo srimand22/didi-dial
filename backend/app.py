@@ -78,9 +78,9 @@ class ChatIn(BaseModel):
 
 
 CHAT_NO_AI = {
-    "hi": "माफ़ कीजिए, दीदी अभी जवाब नहीं दे पा रही हैं। तब तक आप पाठ सुन सकती हैं।",
-    "te": "క్షమించండి, దీదీ ఇప్పుడు జవాబు ఇవ్వలేకపోతున్నారు. అప్పటివరకు మీరు పాఠాలు వినవచ్చు.",
-    "en": "Sorry, Didi can't answer right now. Meanwhile, you can try a lesson.",
+    "hi": "खुली चैट के लिए सर्वर पर AI की चाबी (key) चाहिए, जो अभी लगी नहीं है। आप पाठ में सब कुछ सीख सकती हैं।",
+    "te": "ఓపెన్ చాట్‌కు సర్వర్‌లో AI కీ (key) కావాలి, అది ఇంకా పెట్టలేదు. పాఠాల్లో మీరు అన్నీ నేర్చుకోవచ్చు.",
+    "en": "Open chat needs an AI key on the server, and it isn't set up yet. You can still learn everything in the Lessons.",
 }
 
 

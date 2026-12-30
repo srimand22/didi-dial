@@ -109,6 +109,18 @@ def test_old_saved_state_still_works():
     assert press("t6", "1")["stage"] in ("lesson", "quiz")
 
 
+def test_resume_names_lesson_and_offers_the_list():
+    start("t8")
+    press("t8", "3")
+    press("t8", "1")
+    press("t8", "3")                                     # savings lesson
+    start("t8")                                          # call again
+    reply = press("t8", "3")
+    assert reply["stage"] == "resume" and "Saving money safely" in reply["lines"][0]
+    reply = press("t8", "2")                             # choose a lesson, not a restart
+    assert reply["stage"] == "pick" and len(reply["choices"]) == 3
+
+
 def test_no_key_question_repeats_menu():
     start("t3")
     press("t3", "3")
@@ -180,7 +192,7 @@ def test_business_ask_without_key():
 def test_chat_without_key():
     msgs = [{"role": "assistant", "text": "hello"}, {"role": "user", "text": "How to save money?"}]
     reply = client.post("/api/chat", json={"user_id": "c1", "lang": "hi", "messages": msgs}).json()
-    assert reply["ai"] is False and "दीदी" in reply["reply"]
+    assert reply["ai"] is False and "AI" in reply["reply"] and "पाठ" in reply["reply"]
     only_didi = [{"role": "assistant", "text": "hi"}]
     assert client.post("/api/chat", json={"user_id": "c1", "messages": only_didi}).status_code == 422
     too_many = [{"role": "user", "text": "x"}] * 13

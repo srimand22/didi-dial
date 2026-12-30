@@ -10,9 +10,20 @@ const progressBar = document.getElementById("phoneProgress");
 const incoming = document.getElementById("incoming");
 
 let onCall = false;
-let callLang = "hi";
+let callLang = uiLang;
 let callStage = "";
 let typedAmount = "";   // digits typed for the business calculator, sent with #
+let statusKey = "call_start";
+
+function setStatus(key) {
+  statusKey = key;
+  statusEl.textContent = t(key);
+}
+
+langListeners.push(() => {
+  setStatus(statusKey);
+  if (typedAmount) statusEl.textContent = "⌨️ ₹" + typedAmount + "  (" + t("amount_status") + ")";
+});
 
 // ---------- ringtone, made in the browser (no sound file needed) ----------
 
@@ -56,16 +67,21 @@ function stopRinging() {
 
 // ---------- the call ----------
 
+function wantsAmount() {
+  return callStage === "business_cost" || callStage === "business_price";
+}
+
 function showReply(reply) {
   if (!reply) {
-    caption.textContent = "Can't reach Didi right now. Please try again.";
+    caption.textContent = t("call_error");
     return;
   }
   callLang = reply.lang;
   callStage = reply.stage;
   typedAmount = "";
+  if (reply.stage !== "lang") setUiLang(reply.lang);   // the site follows the call's language
   caption.textContent = reply.lines.join("\n\n");
-  if (wantsAmount()) caption.textContent += "\n\n⌨️ Type the amount, then press #";
+  if (wantsAmount()) caption.textContent += "\n\n" + t("type_amount");
   const done = reply.stage === "lesson" || reply.stage === "quiz" ? reply.step + 1 : 0;
   progressBar.style.width = (100 * done / reply.total_steps) + "%";
 
@@ -86,13 +102,12 @@ function splitWelcome(text) {
   return [text.slice(0, teStart), text.slice(teStart, enStart), text.slice(enStart)];
 }
 
-function resetPhone(message) {
+function resetPhone(key) {
   onCall = false;
   stopSpeaking();
   stopRinging();
   incoming.hidden = true;
-  statusEl.textContent = message;
-  callBtn.textContent = "📞 Missed call";
+  setStatus(key);
   callBtn.disabled = false;
   endBtn.disabled = true;
   micBtn.disabled = true;
@@ -101,11 +116,11 @@ function resetPhone(message) {
 callBtn.onclick = () => {
   if (onCall) return;
   callBtn.disabled = true;
-  statusEl.textContent = "Missed call sent. Hang up and wait…";
+  setStatus("call_sent");
   caption.textContent = "";
   progressBar.style.width = "0";
   setTimeout(() => {
-    statusEl.textContent = "📲 Didi is calling you back…";
+    setStatus("call_ringing");
     incoming.hidden = false;
     startRinging();
   }, 1800);
@@ -117,16 +132,12 @@ document.getElementById("acceptBtn").onclick = async () => {
   onCall = true;
   endBtn.disabled = false;
   micBtn.disabled = !canListen();
-  statusEl.textContent = "🟢 On call with Didi";
+  setStatus("call_on");
   showReply(await api("/api/start", { channel: "phone" }));
 };
 
-document.getElementById("declineBtn").onclick = () => resetPhone("Call declined. Give a missed call again anytime.");
-endBtn.onclick = () => resetPhone("Call ended. Call again to continue where you stopped.");
-
-function wantsAmount() {
-  return callStage === "business_cost" || callStage === "business_price";
-}
+document.getElementById("declineBtn").onclick = () => resetPhone("call_declined");
+endBtn.onclick = () => resetPhone("call_ended");
 
 async function sendKey(text) {
   stopSpeaking();
@@ -141,11 +152,11 @@ document.querySelectorAll("#keypad button").forEach(key => {
     if (wantsAmount() && /\d/.test(k)) {
       stopSpeaking();
       typedAmount += k;
-      statusEl.textContent = "⌨️ ₹" + typedAmount + "  (press # to send)";
+      statusEl.textContent = "⌨️ ₹" + typedAmount + "  (" + t("amount_status") + ")";
       return;
     }
     if (wantsAmount() && k === "#" && typedAmount) {
-      statusEl.textContent = "🟢 On call with Didi";
+      setStatus("call_on");
       sendKey(typedAmount);
       return;
     }
@@ -162,8 +173,8 @@ function askByVoice() {
   stopSpeaking();
   callListening = true;
   micBtn.classList.add("listening");
-  micBtn.textContent = "Listening";
-  statusEl.textContent = "🎤 Didi is listening… speak now";
+  micBtn.textContent = t("btn_listening");
+  setStatus("call_listening");
   listenOnce(callLang, {
     onText: async question => {
       caption.textContent = "🗣️ " + question + "\n\n…";
@@ -173,8 +184,8 @@ function askByVoice() {
     onEnd: () => {
       callListening = false;
       micBtn.classList.remove("listening");
-      micBtn.textContent = "🎤 Ask";
-      if (onCall) statusEl.textContent = "🟢 On call with Didi";
+      micBtn.textContent = t("btn_ask");
+      if (onCall) setStatus("call_on");
     },
   });
 }
@@ -197,9 +208,7 @@ realCallForm.onsubmit = async e => {
   button.disabled = true;
   const phone = document.getElementById("realCallPhone").value.replace(/[\s-]/g, "");
   const reply = await postJson("/api/call-me", { phone });
-  realCallResult.textContent = reply && reply.ok
-    ? "📲 Didi is calling your phone now. Pick up!"
-    : (reply && reply.error) || "Couldn't place the call. Please try again.";
+  realCallResult.textContent = reply && reply.ok ? t("real_ok") : (reply && reply.error) || t("real_fail");
   realCallResult.hidden = false;
   button.disabled = false;
 };

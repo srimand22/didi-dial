@@ -2,14 +2,15 @@
 // Pages and styles come from the cache first; anything under /api always
 // goes to the server, because answers and progress must be fresh.
 
-const CACHE = "didi-v8";
+const CACHE = "didi-v9";
 const SHELL = [
   "/",
-  "/static/style.css?v=8",
-  "/static/app.js?v=8",
-  "/static/call.js?v=8",
-  "/static/chat.js?v=8",
-  "/static/business.js?v=8",
+  "/static/style.css?v=9",
+  "/static/i18n.js?v=9",
+  "/static/app.js?v=9",
+  "/static/call.js?v=9",
+  "/static/chat.js?v=9",
+  "/static/business.js?v=9",
   "/static/icons/icon-192.png",
 ];
 

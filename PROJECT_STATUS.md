@@ -87,3 +87,10 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 - Business: price calculator + Business Didi chat
 - Admin: KPIs, per-lesson starts/completions, languages, channels, learners list (masked), recent activity, website announcement editor
 - Real calls: Twilio `<Gather>` takes multi-digit amounts with # in the calculator steps
+
+## Language and lessons fixes (claude/ui-language, 30 Dec)
+
+- One site language switch (Hindi / Telugu / English) drives every label, button and instruction; picking a language on the call or in lessons switches the site too; links can use `?lang=hi|te|en`
+- Lessons are offered as buttons (home page chips, chat menu) and open the chosen lesson directly; the resume question names the unfinished lesson and "2" shows the lesson list instead of restarting it
+- Without an AI key, chat and voice explain that open chat needs a server AI key and offer a "Go to Lessons" button
+
