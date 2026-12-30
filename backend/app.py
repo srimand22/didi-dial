@@ -18,8 +18,10 @@ from gtts import gTTS
 from pydantic import BaseModel, Field
 
 import business
+import llm
 from store import Store
-from tutor import PHRASES, WELCOME_PARTS, Tutor, fixed_lines  # tutor imports llm, which loads .env
+from tutor import LESSONS, PHRASES, WELCOME_PARTS, Tutor, fixed_lines  # tutor imports llm, which loads .env
+from telephony import _callback_settings
 from telephony import router as telephony_router
 
 FRONTEND = Path(__file__).parent.parent / "frontend"
@@ -47,6 +49,7 @@ app.include_router(business.router)
 app.include_router(telephony_router)
 store = Store()
 tutor = Tutor(store)
+business.store = store
 
 # Letters, digits, - and _ only. This also stops the website from
 # pretending to be a phone caller, whose ids look like "phone:+91...".
@@ -61,6 +64,58 @@ class StartIn(BaseModel):
 class TurnIn(BaseModel):
     user_id: str = USER_ID
     text: str = Field(default="", max_length=500)
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=800)
+
+
+class ChatIn(BaseModel):
+    user_id: str = USER_ID
+    lang: Literal["hi", "te", "en"] = "en"
+    messages: list[ChatTurn] = Field(min_length=1, max_length=12)
+
+
+CHAT_NO_AI = {
+    "hi": "माफ़ कीजिए, दीदी अभी जवाब नहीं दे पा रही हैं। तब तक आप पाठ सुन सकती हैं।",
+    "te": "క్షమించండి, దీదీ ఇప్పుడు జవాబు ఇవ్వలేకపోతున్నారు. అప్పటివరకు మీరు పాఠాలు వినవచ్చు.",
+    "en": "Sorry, Didi can't answer right now. Meanwhile, you can try a lesson.",
+}
+
+
+def clean_turns(messages):
+    """Start with the learner, merge repeated roles, end with the learner."""
+    turns = []
+    for m in messages:
+        if not turns and m.role == "assistant":
+            continue
+        if turns and turns[-1][0] == m.role:
+            turns[-1] = (m.role, turns[-1][1] + "\n" + m.text)
+        else:
+            turns.append((m.role, m.text))
+    return turns if turns and turns[-1][0] == "user" else []
+
+
+@app.post("/api/chat")
+def chat(body: ChatIn):
+    turns = clean_turns(body.messages)
+    if not turns:
+        raise HTTPException(422, "The last message must be from the learner")
+    store.log(body.user_id, "web", "chat", body.lang)
+    reply = llm.chat(turns, body.lang)
+    return {"reply": reply or CHAT_NO_AI[body.lang], "ai": reply is not None}
+
+
+@app.get("/api/config")
+def config():
+    """What the website may show: the "Get a real call" box needs Twilio settings."""
+    return {"real_calls": _callback_settings() is not None}
+
+
+@app.get("/api/announcement")
+def announcement():
+    return {"text": store.get_setting("announcement")}
 
 
 @app.post("/api/start")
@@ -88,7 +143,24 @@ def check_admin(creds: HTTPBasicCredentials | None = Depends(basic_auth)):
 
 @app.get("/api/stats", dependencies=[Depends(check_admin)])
 def stats():
-    return store.stats()
+    data = store.stats()
+    data["lesson_titles"] = {lid: lesson["title"]["en"] for lid, lesson in LESSONS.items()}
+    return data
+
+
+@app.get("/api/admin/learners", dependencies=[Depends(check_admin)])
+def learners():
+    return store.learners()
+
+
+class AnnouncementIn(BaseModel):
+    text: str = Field(default="", max_length=300)
+
+
+@app.post("/api/admin/announcement", dependencies=[Depends(check_admin)])
+def set_announcement(body: AnnouncementIn):
+    store.set_setting("announcement", body.text.strip())
+    return {"text": body.text.strip()}
 
 
 # ---------- speech for the website ----------
@@ -194,9 +266,13 @@ async def twilio_voice(request: Request):
 
     says = "".join(say(lang, line) for lang, line in spoken)
     lang_code = VOICES[reply["lang"]][0]
+    if reply["stage"] in ("business_cost", "business_price"):
+        keys = 'finishOnKey="#" timeout="10"'   # amounts like 25: digits until # (or a pause)
+    else:
+        keys = 'numDigits="1" timeout="8"'
     twiml = (
         "<Response>"
-        f'<Gather input="dtmf speech" numDigits="1" timeout="8" '
+        f'<Gather input="dtmf speech" {keys} '
         f'language="{lang_code}" action="/voice/twilio">{says}</Gather>'
         f'<Redirect method="POST">/voice/twilio?silent={silences + 1}</Redirect>'
         "</Response>"
@@ -209,6 +285,17 @@ async def twilio_voice(request: Request):
 @app.get("/")
 def home():
     return FileResponse(FRONTEND / "index.html")
+
+
+# the service worker and app manifest must sit at the site root to cover every page
+@app.get("/sw.js")
+def service_worker():
+    return FileResponse(FRONTEND / "sw.js", media_type="text/javascript")
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return FileResponse(FRONTEND / "manifest.webmanifest", media_type="application/manifest+json")
 
 
 @app.get("/admin", dependencies=[Depends(check_admin)])

@@ -26,6 +26,10 @@ class Store:
                 user_id TEXT PRIMARY KEY,
                 state   TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS settings (
+                key   TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS events (
                 id      INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id TEXT,
@@ -61,6 +65,42 @@ class Store:
             )
             self.db.commit()
 
+    def get_setting(self, key, default=""):
+        with self.lock:
+            row = self.db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        return row["value"] if row else default
+
+    def set_setting(self, key, value):
+        with self.lock:
+            self.db.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, value)
+            )
+            self.db.commit()
+
+    def learners(self, limit=50):
+        """Latest learners with their progress, phone numbers masked."""
+        with self.lock:
+            rows = self.db.execute(
+                "SELECT l.user_id, l.state, MAX(e.ts) AS last_seen "
+                "FROM learners l LEFT JOIN events e ON e.user_id = l.user_id "
+                "GROUP BY l.user_id ORDER BY last_seen DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        result = []
+        for row in rows:
+            state = json.loads(row["state"])
+            result.append({
+                "learner": mask_id(row["user_id"]),
+                "channel": state.get("channel"),
+                "lang": state.get("lang"),
+                "lesson": state.get("lesson"),
+                "step": state.get("step", 0),
+                "in_progress": state.get("unfinished", False),
+                "done": state.get("done", []),
+                "last_seen": row["last_seen"],
+            })
+        return result
+
     def stats(self):
         with self.lock:
             return self._stats()
@@ -84,6 +124,16 @@ class Store:
             "ORDER BY id DESC LIMIT 20"
         ).fetchall()
 
+        by_lesson = {}
+        for kind in ("lesson_start", "lesson_done"):
+            rows = self.db.execute(
+                "SELECT detail, COUNT(*) AS n FROM events WHERE kind = ? AND detail != '' "
+                "GROUP BY detail", (kind,)
+            ).fetchall()
+            for r in rows:
+                by_lesson.setdefault(r["detail"], {"started": 0, "completed": 0})
+                by_lesson[r["detail"]]["started" if kind == "lesson_start" else "completed"] = r["n"]
+
         recent = [dict(r) for r in recent]
         for r in recent:
             r["user_id"] = mask_id(r["user_id"])
@@ -94,6 +144,9 @@ class Store:
             "lessons_started": count("SELECT COUNT(*) FROM events WHERE kind = 'lesson_start'"),
             "lessons_completed": count("SELECT COUNT(*) FROM events WHERE kind = 'lesson_done'"),
             "questions_asked": count("SELECT COUNT(*) FROM events WHERE kind = 'question'"),
+            "chats": count("SELECT COUNT(*) FROM events WHERE kind = 'chat'"),
+            "business_questions": count("SELECT COUNT(*) FROM events WHERE kind = 'business'"),
+            "by_lesson": by_lesson,
             "quiz_accuracy": round(100 * right / answers) if answers else None,
             "by_language": {r["lang"]: r["learners"] for r in by_lang},
             "by_channel": {r["channel"]: r["learners"] for r in by_channel},

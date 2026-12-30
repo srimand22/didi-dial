@@ -1,4 +1,7 @@
-// One learner id per browser, shared by the phone demo and text mode,
+// Shared helpers for every page section: learner id, API calls, speech,
+// navigation, announcement banner and "install as app".
+
+// One learner id per browser, shared by the call demo and the chat,
 // so a lesson started on the "call" can continue in text and back.
 function getUserId() {
   let id = null;
@@ -13,39 +16,24 @@ function getUserId() {
 const USER = getUserId();
 const SPEECH_LANG = { hi: "hi-IN", te: "te-IN", en: "en-IN" };
 
-async function api(path, body) {
-  const res = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_id: USER, ...body }),
-  });
-  return res.json();
+async function postJson(path, body) {
+  try {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return res.ok ? await res.json() : null;
+  } catch (e) {
+    return null;   // offline or server down
+  }
 }
 
-// ---------- tabs ----------
+function api(path, body) {
+  return postJson(path, { user_id: USER, ...body });
+}
 
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll(".tab, .panel").forEach(el => el.classList.remove("active"));
-    tab.classList.add("active");
-    document.getElementById(tab.dataset.tab).classList.add("active");
-    if (tab.dataset.tab === "chat" && !chatStarted) startChat();
-  };
-});
-
-// ---------- phone simulator ----------
-
-const callBtn = document.getElementById("callBtn");
-const endBtn = document.getElementById("endBtn");
-const micBtn = document.getElementById("micBtn");
-const statusEl = document.getElementById("callStatus");
-const caption = document.getElementById("caption");
-const progressBar = document.getElementById("phoneProgress");
-
-let onCall = false;
-let currentLang = "hi";
-
-// ---------- speech ----------
+// ---------- speaking ----------
 // All speech is audio made by the server: browser voices are missing for
 // Telugu and unreliable in Chrome after using the mic.
 
@@ -72,10 +60,7 @@ function playNextAudio() {
   }
   currentAudio.onended = playNextAudio;
   currentAudio.onerror = playNextAudio;
-  currentAudio.play().catch(err => {
-    console.warn("Audio did not play:", err.message);
-    playNextAudio();
-  });
+  currentAudio.play().catch(() => playNextAudio());
 }
 
 function stopSpeaking() {
@@ -95,205 +80,84 @@ function speak(parts, onDone) {
   playNextAudio();
 }
 
-function showReply(reply) {
-  currentLang = reply.lang;
-  caption.textContent = reply.lines.join("\n\n");
-  const done = reply.stage === "lesson" || reply.stage === "quiz" ? reply.step + 1 : 0;
-  progressBar.style.width = (100 * done / reply.total_steps) + "%";
-
-  if (reply.stage === "lang") {
-    // the welcome mixes three languages, so each part gets its own voice
-    const [hi, te, en] = splitWelcome(reply.lines[0]);
-    speak([{ text: hi, lang: "hi" }, { text: te, lang: "te" }, { text: en, lang: "en" }]);
-  } else {
-    // in "ask Didi anything" mode, start listening as soon as she stops talking
-    const listenAfter = reply.stage === "ask" && onCall && recognitionSupported();
-    speak(reply.lines.map(text => ({ text, lang: reply.lang })), listenAfter ? startListening : null);
-  }
+// long replies are split into sentences so speech starts sooner
+function sentences(text, lang) {
+  return text.split(/(?<=[.!?।])\s+/).filter(Boolean).map(t => ({ text: t, lang }));
 }
 
-function splitWelcome(text) {
-  const teStart = text.search(/[\u0C00-\u0C7F]/);
-  const enStart = text.indexOf("For English");
-  return [text.slice(0, teStart), text.slice(teStart, enStart), text.slice(enStart)];
-}
+// ---------- listening (Chrome / Edge) ----------
 
-callBtn.onclick = () => {
-  callBtn.disabled = true;
-  statusEl.textContent = "Missed call sent…";
-  caption.textContent = "";
-  setTimeout(() => {
-    statusEl.textContent = "📲 Didi is calling you back…";
-    callBtn.textContent = "Answer";
-    callBtn.disabled = false;
-    callBtn.onclick = answerCall;
-  }, 1500);
-};
-
-async function answerCall() {
-  onCall = true;
-  callBtn.disabled = true;
-  endBtn.disabled = false;
-  micBtn.disabled = !recognitionSupported();
-  statusEl.textContent = "🟢 On call with Didi";
-  showReply(await api("/api/start", { channel: "phone" }));
-}
-
-endBtn.onclick = () => {
-  onCall = false;
-  stopSpeaking();
-  statusEl.textContent = "Call ended. Call again to continue.";
-  callBtn.textContent = "📞 Missed call";
-  callBtn.disabled = false;
-  callBtn.onclick = () => location.reload();
-  endBtn.disabled = true;
-  micBtn.disabled = true;
-};
-
-document.querySelectorAll("#keypad button").forEach(key => {
-  key.onclick = async () => {
-    if (!onCall) return;
-    stopSpeaking();
-    showReply(await api("/api/turn", { text: key.textContent }));
-  };
-});
-
-// voice questions (Chrome / Edge)
-function recognitionSupported() {
+function canListen() {
   return "webkitSpeechRecognition" in window || "SpeechRecognition" in window;
 }
 
-let listening = false;
-
-function startListening() {
-  if (listening || !onCall) return;
+// Listens for one sentence. handlers: { onText, onError, onEnd }
+function listenOnce(lang, handlers) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const rec = new Recognition();
-  rec.lang = SPEECH_LANG[currentLang];
-  stopSpeaking();
-  listening = true;
-  micBtn.classList.add("listening");
-  micBtn.textContent = "Listening";
-  statusEl.textContent = "🎤 Didi is listening… speak now";
-
-  rec.onresult = async e => {
-    const question = e.results[0][0].transcript;
-    caption.textContent = "🗣️ " + question + "\n\n…";
-    showReply(await api("/api/turn", { text: question }));
-  };
-  rec.onerror = e => {
-    caption.textContent = e.error === "not-allowed"
-      ? "🎤 Microphone is blocked. Click the icon at the left of the address bar and allow the microphone."
-      : "🎤 Didn't catch that. Tap 🎤 Ask and speak again.";
-  };
-  rec.onend = () => {
-    listening = false;
-    micBtn.classList.remove("listening");
-    micBtn.textContent = "🎤 Ask";
-    if (onCall) statusEl.textContent = "🟢 On call with Didi";
-  };
+  rec.lang = SPEECH_LANG[lang];
+  rec.onresult = e => handlers.onText && handlers.onText(e.results[0][0].transcript);
+  rec.onerror = e => handlers.onError && handlers.onError(e.error);
+  rec.onend = () => handlers.onEnd && handlers.onEnd();
   rec.start();
+  return rec;
 }
 
-micBtn.onclick = startListening;
-
-// ---------- text mode ----------
-
-const messages = document.getElementById("messages");
-const quick = document.getElementById("quick");
-const chatForm = document.getElementById("chatForm");
-const chatText = document.getElementById("chatText");
-let chatStarted = false;
-
-const QUICK_KEYS = {
-  lang: [["1", "हिंदी"], ["2", "తెలుగు"], ["3", "English"]],
-  menu: [["1", "Lessons"], ["2", "Ask Didi anything"], ["4", "Business help"]],
-  resume: [["1", "Continue"], ["2", "Start again"]],
-  lesson: [["1", "Next ▶"], ["2", "Repeat ↺"]],
-  quiz: [["1", "1"], ["2", "2"]],
-  ask: [],
-};
-const ALWAYS_KEYS = [["#", "🏠 Menu"], ["*", "🌐 Language"]];
-
-function addMessage(text, who) {
-  const div = document.createElement("div");
-  div.className = "msg " + who;
-  div.textContent = text;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
+function micErrorText(error) {
+  return error === "not-allowed"
+    ? "Microphone is blocked. Allow it from the icon at the left of the address bar."
+    : "Didn't catch that. Please try again.";
 }
 
-function showChatReply(reply) {
-  reply.lines.forEach(line => addMessage(line, "didi"));
-  quick.innerHTML = "";
-  const keys = reply.choices || QUICK_KEYS[reply.stage] || [];   // lesson list comes from the server
-  const extra = reply.stage === "lang" ? [] : ALWAYS_KEYS;
-  keys.concat(extra).forEach(([key, label]) => {
-    const b = document.createElement("button");
-    b.textContent = label;
-    b.onclick = () => sendChat(key, label);
-    quick.appendChild(b);
-  });
+// ---------- navigation ----------
+
+const VIEWS = ["home", "call", "chat", "voice", "business"];
+const viewOpeners = {};   // each section can register a function to run when opened
+
+function showView() {
+  const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  VIEWS.forEach(v => { document.getElementById("view-" + v).hidden = v !== name; });
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.view === name));
+  if (name !== "voice" && name !== "chat") stopSpeaking();
+  if (viewOpeners[name]) viewOpeners[name]();
+  window.scrollTo(0, 0);
 }
 
-async function startChat() {
-  chatStarted = true;
-  showChatReply(await api("/api/start", { channel: "web" }));
+window.addEventListener("hashchange", showView);
+document.addEventListener("DOMContentLoaded", showView);
+
+// ---------- announcement from the admin page ----------
+
+fetch("/api/announcement")
+  .then(r => r.json())
+  .then(data => {
+    const box = document.getElementById("announcement");
+    if (data.text) {
+      box.textContent = "📢 " + data.text;   // textContent: never treated as HTML
+      box.hidden = false;
+    }
+  })
+  .catch(() => {});
+
+// ---------- install as an app ----------
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
-async function sendChat(text, label) {
-  addMessage(label || text, "me");
-  showChatReply(await api("/api/turn", { text }));
-}
+let installPrompt = null;
+const installBtn = document.getElementById("installBtn");
 
-chatForm.onsubmit = e => {
+window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
-  const text = chatText.value.trim();
-  if (!text) return;
-  chatText.value = "";
-  sendChat(text);
-};
+  installPrompt = e;
+  installBtn.hidden = false;
+});
 
-// ---------- business helper ----------
-
-const bizLang = document.getElementById("bizLang");
-
-function showResult(el, text) {
-  el.textContent = text;   // textContent, so an answer can never inject HTML
-  el.hidden = false;
-}
-
-async function postJson(path, body) {
-  const res = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  return res.ok ? res.json() : null;
-}
-
-document.getElementById("priceForm").onsubmit = async event => {
-  event.preventDefault();
-  const result = document.getElementById("priceResult");
-  const plan = await postJson("/api/business/price", {
-    total_cost: Number(document.getElementById("totalCost").value),
-    pieces: Number(document.getElementById("pieces").value),
-    margin: Number(document.getElementById("margin").value || 0),
-    lang: bizLang.value,
-  });
-  showResult(result, plan ? plan.message : "Please check the numbers and try again.");
-};
-
-document.getElementById("askForm").onsubmit = async event => {
-  event.preventDefault();
-  const result = document.getElementById("askResult");
-  const button = event.target.querySelector("button");
-  button.disabled = true;
-  showResult(result, "Didi is thinking…");
-  const reply = await postJson("/api/business/ask", {
-    question: document.getElementById("bizQuestion").value,
-    lang: bizLang.value,
-  });
-  showResult(result, reply ? reply.answer : "Something went wrong. Please try again.");
-  button.disabled = false;
+installBtn.onclick = async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installBtn.hidden = true;
 };

@@ -4,44 +4,88 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Didi Dial · Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/static/icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
-  .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-  .stat .num { font-family: "Baloo 2"; font-size: 34px; color: var(--brand); }
-  .stat .label { color: var(--muted); font-size: 13px; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-  .box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-  .bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
-  .bar span:first-child { width: 70px; }
-  .bar .fill { height: 12px; background: var(--brand); border-radius: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td, th { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
-  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  :root { --ink:#2b1d16; --muted:#7a6558; --bg:#fff8ef; --card:#fff; --brand:#c2410c; --soft:#ffedd5; --line:#f1e2d0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { font-family: "Baloo 2", sans-serif; font-size: 24px; margin: 0; color: var(--brand); }
+  header a { color: var(--brand); font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  .kpi, .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .kpi b { display: block; font-size: 30px; font-family: "Baloo 2", sans-serif; }
+  .kpi span { color: var(--muted); font-size: 13px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  h2 { font-family: "Baloo 2", sans-serif; font-size: 20px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .scroll { max-height: 360px; overflow: auto; }
+  .bar { display: grid; grid-template-columns: 90px 1fr 40px; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+  .fill { height: 10px; background: var(--brand); border-radius: 9px; }
+  .pill { background: var(--soft); border-radius: 99px; padding: 2px 8px; font-size: 12px; }
+  textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+  button { font: inherit; border: none; border-radius: 99px; padding: 9px 18px; background: var(--brand); color: #fff; cursor: pointer; margin-top: 8px; }
+  button.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); margin-left: 6px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .saved { color: #15803d; font-size: 13px; margin-left: 8px; }
 </style>
 </head>
 <body>
+<header>
+  <h1>Didi Dial · Admin</h1>
+  <a href="/">← Back to website</a>
+</header>
+
 <main>
-  <h1>Didi Dial · Admin dashboard</h1>
-  <p class="hint">Updates every 5 seconds. <a href="/">Back to site</a></p>
+  <section class="kpis" id="kpis"></section>
 
-  <div class="stats" id="stats"></div>
+  <section class="row">
+    <div class="card">
+      <h2>Lessons</h2>
+      <table><thead><tr><th>Lesson</th><th>Started</th><th>Completed</th><th>Completion</th></tr></thead>
+        <tbody id="lessons"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>Languages</h2>
+      <div id="languages"></div>
+      <h2 style="margin-top:16px">Channels</h2>
+      <div id="channels"></div>
+    </div>
+  </section>
 
-  <div class="row">
-    <div class="box"><h3>Learners by language</h3><div id="byLang"></div></div>
-    <div class="box"><h3>Learners by channel</h3><div id="byChannel"></div></div>
-  </div>
+  <section class="card">
+    <h2>Announcement on the website</h2>
+    <p class="muted">Shown as a banner at the top of the website. Leave it empty to hide it.</p>
+    <textarea id="announcement" rows="2" maxlength="300" placeholder="e.g. New lesson on saving money is live!"></textarea>
+    <button id="saveAnnouncement">Save</button><button class="ghost" id="clearAnnouncement">Clear</button>
+    <span class="saved" id="savedNote" hidden>Saved ✓</span>
+  </section>
 
-  <div class="box" style="margin-top:14px">
-    <h3>Recent activity</h3>
-    <table><thead><tr><th>Time</th><th>Learner</th><th>Channel</th><th>Event</th><th>Lang</th><th>Detail</th></tr></thead>
-    <tbody id="recent"></tbody></table>
-  </div>
+  <section class="row">
+    <div class="card">
+      <h2>Learners</h2>
+      <div class="scroll"><table><thead><tr><th>Learner</th><th>Channel</th><th>Lang</th><th>Now on</th><th>Done</th><th>Last seen</th></tr></thead>
+        <tbody id="learners"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Recent activity</h2>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Learner</th><th>What</th><th>Lang</th></tr></thead>
+        <tbody id="recent"></tbody></table></div>
+    </div>
+  </section>
+
+  <p class="muted">Phone numbers are always masked. Refreshes every 10 seconds.</p>
 </main>
 
 <script>
 const LANG_NAMES = { hi: "Hindi", te: "Telugu", en: "English" };
+const CHANNEL_NAMES = { phone: "📞 Phone", web: "💻 Web" };
+let titles = {};
 
 // everything shown here comes from learners, so it is escaped before display
 function esc(value) {
@@ -49,41 +93,87 @@ function esc(value) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-function bars(el, data, names = {}) {
+function timeAgo(ts) {
+  if (!ts) return "";
+  const s = Math.round(Date.now() / 1000 - ts);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return new Date(ts * 1000).toLocaleDateString();
+}
+
+function bars(el, data, names) {
   const max = Math.max(1, ...Object.values(data));
   el.innerHTML = Object.entries(data).map(([key, n]) =>
     `<div class="bar"><span>${esc(names[key] || key)}</span>
-     <div class="fill" style="width:${70 * n / max}%"></div><span>${n}</span></div>`
-  ).join("") || "<p class='hint'>No data yet</p>";
+     <div class="fill" style="width:${100 * n / max}%"></div><span>${n}</span></div>`
+  ).join("") || "<p class='muted'>No data yet</p>";
 }
 
 async function refresh() {
   const res = await fetch("/api/stats");
   if (!res.ok) return;
   const s = await res.json();
-  const tiles = [
-    ["Learners", s.learners],
-    ["Calls / sessions", s.sessions],
-    ["Lessons started", s.lessons_started],
-    ["Lessons completed", s.lessons_completed],
-    ["Quiz accuracy", s.quiz_accuracy === null ? "–" : s.quiz_accuracy + "%"],
-    ["Questions asked", s.questions_asked],
-  ];
-  document.getElementById("stats").innerHTML = tiles.map(([label, num]) =>
-    `<div class="stat"><div class="num">${num}</div><div class="label">${label}</div></div>`
-  ).join("");
+  titles = s.lesson_titles || {};
 
-  bars(document.getElementById("byLang"), s.by_language, LANG_NAMES);
-  bars(document.getElementById("byChannel"), s.by_channel);
+  const kpis = [
+    ["Learners", s.learners], ["Calls / sessions", s.sessions],
+    ["Lessons completed", s.lessons_completed],
+    ["Quiz accuracy", s.quiz_accuracy == null ? "–" : s.quiz_accuracy + "%"],
+    ["Chat messages", s.chats], ["Questions on calls", s.questions_asked],
+    ["Business questions", s.business_questions],
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(([label, value]) =>
+    `<div class="kpi"><b>${esc(value)}</b><span>${esc(label)}</span></div>`).join("");
+
+  document.getElementById("lessons").innerHTML = Object.keys(titles).map(id => {
+    const row = (s.by_lesson || {})[id] || { started: 0, completed: 0 };
+    const rate = row.started ? Math.round(100 * row.completed / row.started) + "%" : "–";
+    return `<tr><td>${esc(titles[id])}</td><td>${row.started}</td><td>${row.completed}</td><td>${rate}</td></tr>`;
+  }).join("");
+
+  bars(document.getElementById("languages"), s.by_language, LANG_NAMES);
+  bars(document.getElementById("channels"), s.by_channel, CHANNEL_NAMES);
 
   document.getElementById("recent").innerHTML = s.recent.map(e => `
-    <tr><td>${new Date(e.ts * 1000).toLocaleTimeString()}</td><td>${esc(e.user_id)}</td>
-    <td>${esc(e.channel)}</td><td>${esc(e.kind.replace("_", " "))}</td><td>${esc(LANG_NAMES[e.lang])}</td>
-    <td>${esc(e.detail)}</td></tr>`).join("");
+    <tr><td>${esc(timeAgo(e.ts))}</td><td>${esc(e.user_id)}</td>
+    <td>${esc(e.kind.replace(/_/g, " "))}${e.detail ? ` <span class="pill">${esc(titles[e.detail] || e.detail)}</span>` : ""}</td>
+    <td>${esc(LANG_NAMES[e.lang])}</td></tr>`).join("");
+
+  const people = await (await fetch("/api/admin/learners")).json();
+  document.getElementById("learners").innerHTML = people.map(p => `
+    <tr><td>${esc(p.learner)}</td><td>${esc(CHANNEL_NAMES[p.channel] || p.channel)}</td>
+    <td>${esc(LANG_NAMES[p.lang] || "–")}</td>
+    <td>${p.in_progress ? esc(titles[p.lesson] || p.lesson) + " · part " + (p.step + 1) : "–"}</td>
+    <td>${p.done.length}</td><td>${esc(timeAgo(p.last_seen))}</td></tr>`).join("")
+    || "<tr><td colspan='6' class='muted'>No learners yet</td></tr>";
 }
 
+// ---------- announcement ----------
+
+const box = document.getElementById("announcement");
+const note = document.getElementById("savedNote");
+
+fetch("/api/announcement").then(r => r.json()).then(d => { box.value = d.text || ""; });
+
+async function saveAnnouncement(text) {
+  const res = await fetch("/api/admin/announcement", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  if (res.ok) {
+    box.value = text;
+    note.hidden = false;
+    setTimeout(() => { note.hidden = true; }, 2000);
+  }
+}
+
+document.getElementById("saveAnnouncement").onclick = () => saveAnnouncement(box.value.trim());
+document.getElementById("clearAnnouncement").onclick = () => saveAnnouncement("");
+
 refresh();
-setInterval(refresh, 5000);
+setInterval(refresh, 10000);
 </script>
 </body>
 </html>

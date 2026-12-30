@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 import llm
 
 router = APIRouter(prefix="/api/business")
+store = None  # set by app.py, used only to count questions for the admin page
 
 PRICE_SENTENCE = {
     "hi": "एक पीस की लागत ₹{cost} है। इसे ₹{price} में बेचिए, तो हर पीस पर ₹{profit} "
@@ -73,5 +74,7 @@ def price(body: PriceIn):
 
 @router.post("/ask")
 def ask(body: AskIn):
+    if store:
+        store.log("web-business", "web", "business", body.lang)
     answer = llm.answer_business(body.question, body.lang)
     return {"answer": answer or NO_AI[body.lang], "ai": answer is not None}

@@ -77,3 +77,13 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 - Website phone simulator is the main demo; a real Twilio call is recorded as proof
 - Each agent works on its own branch (`claude/*`, `codex/*`); only the team lead merges into main
 - Secrets live only in a private `.env`, never in the repo
+
+## Website v2 (claude/website-v2, 30 Dec)
+
+- New layout: Home, Call, Chat, Voice, Business; bottom navigation on phones; installable as an app (manifest + service worker)
+- Call demo: missed call -> incoming-call screen with ringtone, Accept/Decline; "Get a real call" box (shown when `/api/config` says real calls are set up); business amounts typed on the keypad and sent with #
+- Chat with Didi: free questions with conversation memory (`/api/chat`), or lessons in text; mic input and read-aloud
+- Voice assistant: hands-free listen -> answer aloud -> listen again
+- Business: price calculator + Business Didi chat
+- Admin: KPIs, per-lesson starts/completions, languages, channels, learners list (masked), recent activity, website announcement editor
+- Real calls: Twilio `<Gather>` takes multi-digit amounts with # in the calculator steps

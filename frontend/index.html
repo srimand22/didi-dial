@@ -2,96 +2,188 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Didi Dial: Learn and Earn</title>
+<meta name="description" content="Didi, an AI elder sister who teaches women in Hindi, Telugu and English, on a phone call, in chat or by voice.">
+<meta name="theme-color" content="#c2410c">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari&family=Noto+Sans+Telugu&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=7">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=8">
 </head>
 <body>
 
-<header class="hero">
-  <div class="brand">Didi Dial</div>
-  <h1>Learn and earn,<br>with just a phone call.</h1>
-  <p class="tag">An AI tutor who teaches like an elder sister, in Hindi, Telugu or English.
-    No smartphone, no internet: give a missed call and Didi calls you back.</p>
-  <div class="hero-points">
-    <span>📞 Works on any phone</span>
-    <span>🗣️ Your own language</span>
-    <span>🔁 Picks up where you left off</span>
-  </div>
+<header class="topbar">
+  <a class="brand" href="#home">Didi Dial</a>
+  <nav class="nav" id="nav">
+    <a href="#home" data-view="home"><span>🏠</span>Home</a>
+    <a href="#call" data-view="call"><span>📞</span>Call</a>
+    <a href="#chat" data-view="chat"><span>💬</span>Chat</a>
+    <a href="#voice" data-view="voice"><span>🎙️</span>Voice</a>
+    <a href="#business" data-view="business"><span>💼</span>Business</a>
+  </nav>
+  <button class="install" id="installBtn" hidden>Install app</button>
 </header>
 
+<div class="announcement" id="announcement" hidden></div>
+
 <main>
-  <div class="tabs">
-    <button class="tab active" data-tab="phone">Phone call demo</button>
-    <button class="tab" data-tab="chat">Quiet text mode</button>
-    <button class="tab" data-tab="business">Business helper</button>
-  </div>
 
-  <!-- phone simulator -->
-  <section id="phone" class="panel active">
-    <div class="phone">
-      <div class="screen">
-        <div class="call-status" id="callStatus">Give a missed call to start</div>
-        <div class="caption" id="caption">Didi Dial · 1800-XXX-XXXX</div>
-        <div class="progress"><div id="phoneProgress"></div></div>
-        <div class="keys-help">✱ Language · # Menu · 🎤 Ask anytime</div>
-      </div>
-
-      <div class="keypad" id="keypad">
-        <button>1</button><button>2</button><button>3</button>
-        <button>4</button><button>5</button><button>6</button>
-        <button>7</button><button>8</button><button>9</button>
-        <button>*</button><button>0</button><button>#</button>
-      </div>
-
-      <div class="call-actions">
-        <button class="call-btn" id="callBtn">📞 Missed call</button>
-        <button class="mic-btn" id="micBtn" title="Ask Didi a question" disabled>🎤 Ask</button>
-        <button class="end-btn" id="endBtn" disabled>End</button>
+  <!-- home -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <h1>Learn and earn,<br>with an elder sister on call.</h1>
+      <p>Didi teaches money safety and small-business skills in <b>Hindi, Telugu or English</b>.
+        No smartphone? Give a missed call and Didi calls you back. Have a phone or laptop?
+        Chat or talk to her right here.</p>
+      <div class="hero-langs">
+        <span lang="hi">नमस्ते, मैं दीदी हूँ</span>
+        <span lang="te">నమస్తే, నేను దీదీ</span>
+        <span>Hello, I’m Didi</span>
       </div>
     </div>
 
-    <div class="side-note">
-      <h3>How a call works</h3>
-      <ol>
-        <li>She gives a <b>missed call</b>. It's free for her.</li>
-        <li>Didi <b>calls back</b> and asks her to pick a language.</li>
-        <li>A short lesson, then a <b>question</b> she answers on the keypad.</li>
-        <li>A wrong answer? Didi <b>explains again, more simply</b>.</li>
-        <li>She can <b>ask anything by voice</b>. Didi answers from the lesson.</li>
-        <li>She can hang up anytime. Next call <b>resumes</b> from the same spot.</li>
-      </ol>
-      <p class="hint">Turn your sound on. Lessons: <b>Safe UPI payments</b>, <b>Pricing your product</b> and <b>Saving money safely</b>.</p>
+    <div class="tiles">
+      <a class="tile" href="#call"><span class="tile-icon">📞</span><b>Call Didi</b>
+        <small>See how a missed call works on any phone, or get a real call.</small></a>
+      <a class="tile" href="#chat"><span class="tile-icon">💬</span><b>Chat with Didi</b>
+        <small>Ask anything, or take a lesson in text.</small></a>
+      <a class="tile" href="#voice"><span class="tile-icon">🎙️</span><b>Talk to Didi</b>
+        <small>Hands-free voice assistant: just speak.</small></a>
+      <a class="tile" href="#business"><span class="tile-icon">💼</span><b>Business help</b>
+        <small>Work out your selling price and get business advice.</small></a>
+    </div>
+
+    <div class="lessons-strip">
+      <h2>Lessons</h2>
+      <div class="chips-static">
+        <span>🔒 Safe UPI payments</span>
+        <span>🏷️ Pricing your product</span>
+        <span>🐷 Saving money safely</span>
+      </div>
+      <p class="muted">Coming soon: government schemes, tailoring, beauty work, and more languages.</p>
     </div>
   </section>
 
-  <!-- text chat -->
-  <section id="chat" class="panel">
-    <div class="chat-box">
+  <!-- phone call -->
+  <section class="view" id="view-call" hidden>
+    <div class="call-layout">
+      <div class="phone">
+        <div class="screen">
+          <div class="call-status" id="callStatus">Give a missed call to start</div>
+          <div class="caption" id="caption">Didi Dial · 040-4590-0495</div>
+          <div class="progress"><div id="phoneProgress"></div></div>
+          <div class="keys-help">✱ Language · # Menu · 🎤 Ask anytime</div>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button>1</button><button>2</button><button>3</button>
+          <button>4</button><button>5</button><button>6</button>
+          <button>7</button><button>8</button><button>9</button>
+          <button>*</button><button>0</button><button>#</button>
+        </div>
+
+        <div class="call-actions">
+          <button class="call-btn" id="callBtn">📞 Missed call</button>
+          <button class="mic-btn" id="micBtn" title="Ask Didi a question" disabled>🎤 Ask</button>
+          <button class="end-btn" id="endBtn" disabled>End</button>
+        </div>
+
+        <!-- incoming call screen -->
+        <div class="incoming" id="incoming" hidden>
+          <div class="incoming-avatar">दी</div>
+          <div class="incoming-name">Didi Dial</div>
+          <div class="incoming-sub">is calling you…</div>
+          <div class="incoming-actions">
+            <button class="decline" id="declineBtn" aria-label="Decline">✕</button>
+            <button class="accept" id="acceptBtn" aria-label="Accept">📞</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <h3>How a call works</h3>
+          <ol>
+            <li>She gives a <b>missed call</b>. It’s free for her.</li>
+            <li>Didi <b>calls back</b> and asks her language.</li>
+            <li>A short lesson, then a <b>question</b> on the keypad.</li>
+            <li>Wrong answer? Didi <b>explains again, more simply</b>.</li>
+            <li>She can <b>ask anything by voice</b>.</li>
+            <li>Hang up anytime; the next call <b>resumes</b>.</li>
+          </ol>
+          <p class="muted">Turn your sound on.</p>
+        </div>
+
+        <form class="card" id="realCallForm" hidden>
+          <h3>Get a real call</h3>
+          <p class="muted">Didi will call this phone and teach you on a normal call.</p>
+          <input id="realCallPhone" type="tel" placeholder="+91 98765 43210" required>
+          <button>Call my phone</button>
+          <p class="result" id="realCallResult" hidden></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- chat -->
+  <section class="view" id="view-chat" hidden>
+    <div class="chat-panel">
+      <div class="chat-head">
+        <div class="segmented" id="chatMode">
+          <button data-mode="ask" class="on">Ask anything</button>
+          <button data-mode="lessons">Lessons</button>
+        </div>
+        <div class="chat-tools">
+          <select id="chatLang" aria-label="Language">
+            <option value="hi">हिंदी</option>
+            <option value="te">తెలుగు</option>
+            <option value="en">English</option>
+          </select>
+          <button class="icon-btn" id="speakToggle" title="Read Didi's replies aloud">🔇</button>
+        </div>
+      </div>
       <div class="messages" id="messages"></div>
       <div class="quick" id="quick"></div>
-      <form class="chat-input" id="chatForm">
-        <input id="chatText" placeholder="Type a number, or ask Didi a question…" autocomplete="off">
-        <button>Send</button>
+      <form class="composer" id="chatForm">
+        <button type="button" class="icon-btn" id="chatMic" title="Speak">🎤</button>
+        <input id="chatText" placeholder="Message Didi…" autocomplete="off" maxlength="500">
+        <button class="send">Send</button>
       </form>
     </div>
   </section>
 
-  <!-- business helper -->
-  <section id="business" class="panel">
-    <div class="biz">
-      <div class="biz-lang">
-        Language:
-        <select id="bizLang">
-          <option value="hi">हिंदी</option>
-          <option value="te">తెలుగు</option>
-          <option value="en" selected>English</option>
-        </select>
-      </div>
+  <!-- voice assistant -->
+  <section class="view" id="view-voice" hidden>
+    <div class="voice">
+      <select id="voiceLang" aria-label="Language">
+        <option value="hi">हिंदी</option>
+        <option value="te">తెలుగు</option>
+        <option value="en">English</option>
+      </select>
+      <button class="orb" id="orb" aria-label="Talk to Didi"><span>🎙️</span></button>
+      <p class="voice-state" id="voiceState">Tap and start talking</p>
+      <p class="voice-heard" id="voiceHeard"></p>
+      <p class="voice-reply" id="voiceReply"></p>
+      <button class="link-btn" id="voiceStop" hidden>Stop</button>
+      <p class="muted small">Works best in Chrome. Didi listens, answers aloud, then listens again.</p>
+    </div>
+  </section>
 
-      <form class="biz-card" id="priceForm">
+  <!-- business -->
+  <section class="view" id="view-business" hidden>
+    <div class="biz-head">
+      <h2>Business help</h2>
+      <select id="bizLang" aria-label="Language">
+        <option value="hi">हिंदी</option>
+        <option value="te">తెలుగు</option>
+        <option value="en" selected>English</option>
+      </select>
+    </div>
+    <div class="biz">
+      <form class="card" id="priceForm">
         <h3>What price should I sell at?</h3>
         <label>Total cost of making everything (₹)
           <input id="totalCost" type="number" min="1" step="any" required placeholder="1000"></label>
@@ -100,31 +192,29 @@
         <label>Profit you want on each piece (%)
           <input id="margin" type="number" min="0" max="300" step="any" value="30"></label>
         <button>Work out my price</button>
-        <div class="biz-result" id="priceResult" hidden></div>
+        <p class="result" id="priceResult" hidden></p>
       </form>
 
-      <form class="biz-card" id="askForm">
+      <div class="card biz-chat">
         <h3>Ask Business Didi</h3>
-        <p class="hint">Pricing, keeping accounts, selling more, saving profit…</p>
-        <textarea id="bizQuestion" rows="3" maxlength="400" required
-          placeholder="How do I sell my pickles to more people?"></textarea>
-        <button>Ask</button>
-        <div class="biz-result" id="askResult" hidden></div>
-      </form>
+        <div class="messages small-msgs" id="bizMessages">
+          <div class="msg didi">Ask me about pricing, keeping accounts, selling more, or saving your profit.</div>
+        </div>
+        <form class="composer" id="askForm">
+          <input id="bizQuestion" placeholder="How do I sell more pickles?" maxlength="400" required autocomplete="off">
+          <button class="send">Ask</button>
+        </form>
+      </div>
     </div>
   </section>
 
-  <section class="coming">
-    <h2>Coming soon</h2>
-    <div class="cards">
-      <div class="card"><b>More lessons</b><span>Government schemes, tailoring, beauty work</span></div>
-      <div class="card"><b>More languages</b><span>Tamil, Marathi, Bengali and more</span></div>
-    </div>
-  </section>
 </main>
 
-<footer>Team Setu · GHCI 27 Hackathon · <a href="/admin">Admin dashboard</a></footer>
+<footer>Team Setu · GHCI 27 Hackathon · <a href="/admin">Admin</a></footer>
 
-<script src="/static/app.js?v=7"></script>
+<script src="/static/app.js?v=8"></script>
+<script src="/static/call.js?v=8"></script>
+<script src="/static/chat.js?v=8"></script>
+<script src="/static/business.js?v=8"></script>
 </body>
 </html>

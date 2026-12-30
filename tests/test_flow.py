@@ -177,11 +177,60 @@ def test_business_ask_without_key():
     assert client.post("/api/business/ask", json={"question": ""}).status_code == 422
 
 
+def test_chat_without_key():
+    msgs = [{"role": "assistant", "text": "hello"}, {"role": "user", "text": "How to save money?"}]
+    reply = client.post("/api/chat", json={"user_id": "c1", "lang": "hi", "messages": msgs}).json()
+    assert reply["ai"] is False and "दीदी" in reply["reply"]
+    only_didi = [{"role": "assistant", "text": "hi"}]
+    assert client.post("/api/chat", json={"user_id": "c1", "messages": only_didi}).status_code == 422
+    too_many = [{"role": "user", "text": "x"}] * 13
+    assert client.post("/api/chat", json={"user_id": "c1", "messages": too_many}).status_code == 422
+
+
+def test_clean_turns_merges_and_trims():
+    turns = didi.clean_turns([
+        didi.ChatTurn(role="assistant", text="welcome"),
+        didi.ChatTurn(role="user", text="a"),
+        didi.ChatTurn(role="user", text="b"),
+    ])
+    assert turns == [("user", "a\nb")]
+
+
+def test_announcement_and_learners():
+    assert client.get("/api/announcement").json()["text"] == ""
+    client.post("/api/admin/announcement", json={"text": "  New lesson live!  "})
+    assert client.get("/api/announcement").json()["text"] == "New lesson live!"
+    client.post("/api/admin/announcement", json={"text": ""})
+    client.post("/voice/twilio", data={"From": "+919999977777"})
+    people = client.get("/api/admin/learners").json()
+    assert people and all("+91" not in p["learner"] for p in people)
+    assert "upi_safety" in client.get("/api/stats").json()["lesson_titles"]
+
+
+def test_app_files_and_config():
+    assert client.get("/api/config").json() == {"real_calls": False}
+    assert client.get("/sw.js").status_code == 200
+    manifest = client.get("/manifest.webmanifest")
+    assert manifest.status_code == 200 and manifest.json()["short_name"] == "Didi Dial"
+
+
+def test_phone_amounts_need_more_than_one_key():
+    caller = {"From": "+919999988888"}
+    client.post("/voice/twilio", data=caller)
+    client.post("/voice/twilio", data={**caller, "Digits": "3"})   # English
+    asking = client.post("/voice/twilio", data={**caller, "Digits": "4"}).text
+    assert 'finishOnKey="#"' in asking and "numDigits" not in asking
+    menu = client.post("/voice/twilio", data={**caller, "Digits": "25"}).text
+    assert 'finishOnKey="#"' in menu                      # now asking the selling price
+
+
 def test_admin_password():
     didi.ADMIN_PASSWORD = "secret"
     try:
         assert client.get("/api/stats").status_code == 401
         assert client.get("/admin").status_code == 401
+        assert client.get("/api/admin/learners").status_code == 401
+        assert client.post("/api/admin/announcement", json={"text": "x"}).status_code == 401
         assert client.get("/api/stats", auth=("admin", "wrong")).status_code == 401
         assert client.get("/api/stats", auth=("admin", "secret")).status_code == 200
     finally:

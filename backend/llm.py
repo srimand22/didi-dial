@@ -51,22 +51,25 @@ Today's lesson (use only if her question is about it):
 {lesson}"""
 
 
-def _call_gemini(system, prompt):
+# turns: [("user", text), ("assistant", text), ...], oldest first, ending with the user
+
+def _call_gemini(system, turns):
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"{GEMINI_MODEL}:generateContent"
     )
-    body = {
-        "system_instruction": {"parts": [{"text": system}]},
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-    }
+    contents = [
+        {"role": "model" if role == "assistant" else "user", "parts": [{"text": text}]}
+        for role, text in turns
+    ]
+    body = {"system_instruction": {"parts": [{"text": system}]}, "contents": contents}
     # key goes in a header, not the URL, so it never shows up in logs
     r = httpx.post(url, headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=20)
     r.raise_for_status()
     return r.json()["candidates"][0]["content"]["parts"][0]["text"]
 
 
-def _call_claude(system, prompt):
+def _call_claude(system, turns):
     r = httpx.post(
         "https://api.anthropic.com/v1/messages",
         headers={
@@ -77,7 +80,7 @@ def _call_claude(system, prompt):
             "model": CLAUDE_MODEL,
             "max_tokens": 300,
             "system": system,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": [{"role": role, "content": text} for role, text in turns],
         },
         timeout=20,
     )
@@ -86,11 +89,15 @@ def _call_claude(system, prompt):
 
 
 def _ask(system, prompt):
+    return _ask_turns(system, [("user", prompt)])
+
+
+def _ask_turns(system, turns):
     try:
         if PROVIDER == "claude" and CLAUDE_KEY:
-            return _call_claude(system, prompt).strip()
+            return _call_claude(system, turns).strip()
         if PROVIDER == "gemini" and GEMINI_KEY:
-            return _call_gemini(system, prompt).strip()
+            return _call_gemini(system, turns).strip()
     except httpx.HTTPStatusError as err:
         print("LLM error: HTTP", err.response.status_code)
     except Exception as err:
@@ -132,3 +139,27 @@ Rules:
 def answer_business(question, lang):
     system = BUSINESS_RULES.format(language=LANG_NAMES[lang])
     return _ask(system, question)
+
+
+CHAT_RULES = """You are Didi, a warm elder-sister assistant on the Didi Dial website for
+women in India: homemakers, students, and women running small businesses.
+Rules:
+- Reply in {language}, in the native script. Keep common English words as they are.
+  If she writes in another language, still reply in {language}.
+- Keep it short and clear: under 90 words, in short paragraphs. No markdown symbols
+  (no *, #, bullets) and no emojis, because replies may also be read aloud.
+- Help with anything useful: money and savings, small business, studies, jobs,
+  government schemes, digital safety, health basics, daily life.
+- For schemes, loans or legal matters, give the general idea and tell her to confirm
+  at a bank, a self-help group or the official office.
+- For a medical, legal or safety emergency, tell her to contact a doctor, the police (112)
+  or the women helpline (181) in one simple line.
+- Never ask for, or tell her to share, a PIN, OTP, password or bank details.
+- She may mix languages or misspell words. Work out what she means; do not correct her.
+- Politely refuse anything harmful."""
+
+
+def chat(turns, lang):
+    """turns: recent conversation as (role, text) pairs, ending with her message."""
+    system = CHAT_RULES.format(language=LANG_NAMES[lang])
+    return _ask_turns(system, turns)

@@ -26,6 +26,15 @@ export GEMINI_API_KEY=your-key    # or: ANTHROPIC_API_KEY=your-key
 
 Use Chrome for the demo: it has Hindi voices and voice input for the 🎤 Ask button.
 
+### The website
+
+- **Call:** phone-call demo with an incoming-call screen and ringtone, plus "Get a real call" when Twilio is set up
+- **Chat:** ask Didi anything (remembers the conversation), or take lessons in text; mic and read-aloud
+- **Voice:** hands-free voice assistant (Chrome or Edge)
+- **Business:** price calculator and Business Didi
+- **Install:** on a phone, use "Add to Home screen" (or the Install button) to open it like an app
+- **Admin** (`/admin`): stats, learners, recent activity, and the announcement banner
+
 ### Business helper (website)
 
 The **Business helper** tab has a price calculator (total cost, pieces, profit % →
