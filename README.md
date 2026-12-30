@@ -36,8 +36,10 @@ pricing, accounts and selling, answered by the LLM in Hindi, Telugu or English.
 
 Copy `.env.example` to `.env` (never commit it). Before putting the app online,
 set `ADMIN_PASSWORD`: the dashboard then asks for it (any username). For a real
-phone line also set `TWILIO_AUTH_TOKEN` and `PUBLIC_BASE_URL`, so only genuine
-Twilio requests are accepted.
+phone callback also set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`,
+`ALLOWED_NUMBERS` and `PUBLIC_BASE_URL`. `ALLOWED_NUMBERS` is a comma-separated
+list of Indian test phones in `+91XXXXXXXXXX` format. Only these phones can
+receive callbacks.
 
 ### Put it online (Render, free)
 
@@ -62,7 +64,8 @@ Runs the call flow and the safety checks on a throwaway database. No keys or int
 
 ```
 backend/
-  app.py        API routes + Twilio phone webhook + serves the website
+  app.py        API routes + Twilio lesson webhook + serves the website
+  telephony.py  Exotel missed-call trigger + allowlisted Twilio callback
   tutor.py      the call flow (same for phone and website)
   llm.py        Gemini / Claude: answers questions, re-explains simply
   store.py      SQLite: learner progress (for resume) + events (for admin)
@@ -79,15 +82,50 @@ question) → keypad quiz → wrong once: simpler explanation and try again →
 wrong twice: answer revealed → recap. Hang up anytime; the next call asks
 "continue or start again".
 
-## Real phone line (Twilio)
+## Real phone callback (Exotel + Twilio)
 
-1. Get a Twilio number. Run the server and expose it: `ngrok http 8000`
-2. Set the number's "A call comes in" webhook to `POST https://<ngrok-url>/voice/twilio`
-3. Call the number. The same tutor runs over the call.
+This uses two separate calls. Exotel receives the missed call and sends the
+caller number to `/voice/exotel`, then its flow hangs up. The server asks Twilio
+to place a new outbound callback; Twilio runs the tutor at `/voice/twilio`.
+There is no transfer or bridge between Exotel and Twilio.
 
-Note: a Twilio trial account can only call verified numbers, and Indian
-numbers need KYC. For the hackathon, the website phone simulator is the
-main demo. Exotel is the India-friendly option for a later version.
+1. In Exotel, create a call flow with **Greeting → Passthru → Hangup**. Set the
+   Passthru URL to `https://<public-host>/voice/exotel` and its method to GET.
+   Pass Exotel's `CallFrom` value to that endpoint. Route both Passthru results
+   (200 and 302) to Hangup. Assign the flow to your ExoPhone.
+2. Set `PUBLIC_BASE_URL` to the exact public HTTPS URL for this server. For a
+   local test, expose port 8000 with `ngrok http 8000` and use that HTTPS URL.
+3. Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_NUMBER` in the
+   app environment. Twilio does not allow a +91 outbound caller ID, so use a
+   Twilio caller ID allowed for calls to India. Outbound calls have per-minute
+   charges. A trial account can call only verified destination numbers.
+4. Put only approved test numbers in `ALLOWED_NUMBERS`, separated by commas.
+   The number entered in the website's **Call me** test must be on this list;
+   for a Twilio trial, it must also be verified in Twilio.
+5. After the website's **Get a real call** box is available, use it to test
+   the Twilio callback directly. To test the full two-call flow, call the
+   ExoPhone and check that Twilio calls the same allowed test phone. The
+   callback has a two-minute cooldown.
+
+The backend callback API used by the website is `GET /api/config`, which returns
+`{"real_calls": true}` only when Twilio callback settings and the allow-list
+are ready, and `POST /api/call-me` with `{"phone": "+91XXXXXXXXXX"}`. The call
+endpoint returns `{"ok": true}` when Twilio accepts the request; errors return
+`{"ok": false, "error": "…"}`. Keep this endpoint allow-listed because it
+starts a billable phone call.
+
+Exotel trial callers outside the verified account may be asked for the trial
+PIN. An Exotel trial does not automatically allow calls from every number in
+India; check the account's KYC and production limits with Exotel.
+
+In the website's quiet text mode, Didi asks what the learner wants to learn.
+Choose a lesson to see Safe UPI payments, Pricing your product, and Saving
+money safely, or choose business help or Ask Didi. Without an AI key, Ask Didi
+answers common UPI safety questions; general free-form questions need Gemini
+or Claude to be configured.
+
+Keep Twilio values private and never commit real values. Trial limits and
+number availability can vary by country and account.
 
 ## Add a new lesson
 

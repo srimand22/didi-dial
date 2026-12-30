@@ -50,7 +50,14 @@ PHRASES = {
         "right": "बहुत बढ़िया! सही जवाब।",
         "wrong": "कोई बात नहीं, चलिए इसे आसान तरीके से समझते हैं।",
         "reveal": "सही जवाब है: {answer}।",
-        "business": "बिज़नेस मदद जल्द आ रही है। तब तक आप दीदी से कुछ भी पूछ सकती हैं।",
+        "business": "एक चीज़ बनाने में आपका कितना खर्च आता है? सिर्फ़ रुपये में रकम बताइए।",
+        "business_price": "अब आप वह चीज़ कितने रुपये में बेचती हैं? रकम बताइए।",
+        "business_invalid": "मुझे रकम समझ नहीं आई। रुपये में सिर्फ़ संख्या बताइए, जैसे 25।",
+        "business_profit": "हर चीज़ पर आपका हिसाब: बनाने का खर्च {cost} रुपये, बिक्री {price} रुपये, और {kind} {amount} रुपये।",
+        "business_gain": "मुनाफ़ा",
+        "business_loss": "नुकसान",
+        "business_break_even": "न मुनाफ़ा, न नुकसान",
+        "business_again": "दूसरी चीज़ का हिसाब करने के लिए 1 दबाइए। मेन्यू के लिए हैश दबाइए।",
         "done": "यह पाठ पूरा हुआ! शाबाश।",
         "pick": "कौन सा पाठ सुनना है?",
         "pick_item": "{title} के लिए {key} दबाइए।",
@@ -68,7 +75,14 @@ PHRASES = {
         "right": "చాలా బాగుంది! సరైన సమాధానం.",
         "wrong": "పర్వాలేదు, దీన్ని ఇంకా సులభంగా అర్థం చేసుకుందాం.",
         "reveal": "సరైన సమాధానం: {answer}.",
-        "business": "వ్యాపార సహాయం త్వరలో వస్తుంది. అప్పటివరకు దీదీని ఏదైనా అడగవచ్చు.",
+        "business": "ఒక వస్తువు తయారు చేయడానికి మీకు ఎంత ఖర్చవుతుంది? రూపాయల్లో మొత్తం చెప్పండి.",
+        "business_price": "ఇప్పుడు ఆ వస్తువును ఎన్ని రూపాయలకు అమ్ముతారు? మొత్తం చెప్పండి.",
+        "business_invalid": "మొత్తం అర్థం కాలేదు. 25 లాగా రూపాయల్లో సంఖ్య చెప్పండి.",
+        "business_profit": "ఒక్కో వస్తువుకు లెక్క: తయారీ ఖర్చు {cost} రూపాయలు, అమ్మకం {price} రూపాయలు, {kind} {amount} రూపాయలు.",
+        "business_gain": "లాభం",
+        "business_loss": "నష్టం",
+        "business_break_even": "లాభం లేదు, నష్టం లేదు",
+        "business_again": "మరో వస్తువుకు లెక్క వేయడానికి 1 నొక్కండి. మెనూ కోసం హ్యాష్ నొక్కండి.",
         "done": "ఈ పాఠం పూర్తయింది! శభాష్.",
         "pick": "ఏ పాఠం వినాలనుకుంటున్నారు?",
         "pick_item": "{title} కోసం {key} నొక్కండి.",
@@ -86,7 +100,14 @@ PHRASES = {
         "right": "Very good! That's right.",
         "wrong": "No problem, let's understand it in an easier way.",
         "reveal": "The right answer is: {answer}.",
-        "business": "Business help is coming soon. Until then, you can ask Didi anything.",
+        "business": "How much does it cost to make one item? Give the amount in rupees.",
+        "business_price": "How many rupees do you sell that item for? Give the amount.",
+        "business_invalid": "I couldn't read that amount. Enter a number of rupees, for example 25.",
+        "business_profit": "For each item: cost {cost} rupees, selling price {price} rupees, and {kind} {amount} rupees.",
+        "business_gain": "profit",
+        "business_loss": "loss",
+        "business_break_even": "no profit and no loss",
+        "business_again": "Press 1 to calculate another item. Press hash for the menu.",
         "done": "You finished this lesson! Well done.",
         "pick": "Which lesson would you like?",
         "pick_item": "Press {key} for {title}.",
@@ -186,7 +207,10 @@ class Tutor:
             state["stage"] = "menu"
             return self._reply(user_id, state, self._menu(state))
 
-        if text and not is_key(text) and state["stage"] != "quiz":
+        if (
+            text and not is_key(text) and state["stage"] != "quiz"
+            and not state["stage"].startswith("business_")
+        ):
             lines = self._answer_question(user_id, state, text)
             return self._reply(user_id, state, lines)
 
@@ -218,7 +242,8 @@ class Tutor:
             return [self._say(state, "ask")]
         if text == "4":
             self._log(user_id, state, "business_help")
-            return [self._say(state, "business")] + self._menu(state)
+            state["stage"] = "business_cost"
+            return [self._say(state, "business")]
         return [self._say(state, "invalid")] + self._menu(state)
 
     def _on_pick(self, user_id, state, text):
@@ -239,6 +264,59 @@ class Tutor:
     def _on_ask(self, user_id, state, text):
         # a key pressed while in "ask Didi anything" mode
         return [self._say(state, "ask")]
+
+    def _on_business_cost(self, user_id, state, text):
+        amount = self._money_amount(text)
+        if amount is None:
+            return [self._say(state, "business_invalid"), self._say(state, "business")]
+        state["business_cost"] = amount
+        state["stage"] = "business_price"
+        return [self._say(state, "business_price")]
+
+    def _on_business_price(self, user_id, state, text):
+        price = self._money_amount(text)
+        if price is None:
+            return [self._say(state, "business_invalid"), self._say(state, "business_price")]
+        cost = state.pop("business_cost", 0)
+        difference = price - cost
+        if difference > 0:
+            kind = "business_gain"
+        elif difference < 0:
+            kind = "business_loss"
+        else:
+            kind = "business_break_even"
+        state["stage"] = "business_result"
+        result = self._say(state, "business_profit").format(
+            cost=self._format_rupees(cost),
+            price=self._format_rupees(price),
+            kind=self._say(state, kind),
+            amount=self._format_rupees(abs(difference)),
+        )
+        return [result, self._say(state, "business_again")]
+
+    def _on_business_result(self, user_id, state, text):
+        if text == "1":
+            state["stage"] = "business_cost"
+            return [self._say(state, "business")]
+        state["stage"] = "menu"
+        return self._menu(state)
+
+    @staticmethod
+    def _money_amount(text):
+        if text.strip().startswith("-"):
+            return None
+        match = re.search(r"\d+(?:[,.]\d{1,2})?", text.replace(",", ""))
+        if not match:
+            return None
+        try:
+            value = float(match.group())
+        except ValueError:
+            return None
+        return value if 0 <= value <= 100000000 else None
+
+    @staticmethod
+    def _format_rupees(value):
+        return f"{value:.2f}".rstrip("0").rstrip(".")
 
     def _on_lesson(self, user_id, state, text):
         if text == "1":
