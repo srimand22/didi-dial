@@ -1,6 +1,6 @@
 # Didi Dial: Project Status
 
-Last updated: 29 Dec 2026 (branch `claude/lessons`)
+Last updated: 30 Dec 2026 (branch `claude/business-didi`)
 Deadline: submission window 1-3 Jan 2027 (target: 2 Jan)
 
 ## Architecture
@@ -18,6 +18,7 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 - `backend/tutor.py`: language pick, menu, lesson, quiz, re-explain, resume
 - `backend/llm.py`: free questions and simpler explanations (falls back to script with no key)
 - `backend/store.py`: learner state and event log
+- `backend/business.py`: website Business helper (price calculator + Business Didi questions)
 - `backend/lessons/*.json`: lesson content in Hindi, Telugu, English
 - `frontend/`: landing page, phone simulator, text mode, admin dashboard
 - `tests/test_flow.py`: run with `python tests/test_flow.py`
@@ -34,6 +35,8 @@ Website speech ─> /api/tts (gTTS, cached mp3)
   speech endpoint limits, thread-safe database, test script
 - Lesson catalog (claude/lessons): "pick a lesson" menu, progress and resume per lesson,
   completed lessons saved; lesson 2 "Pricing your product" in Hindi, Telugu, English
+- Website Business helper (claude/business-didi): price calculator (works with no AI key)
+  and "Ask Business Didi" (LLM with a small-business prompt), in Hindi, Telugu, English
 
 ## In progress
 
@@ -42,7 +45,7 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 ## Pending
 
 - Lesson 3 (e.g. saving money); native-speaker check of lesson 2
-- Business assistant (price calculator + Business Didi on website and "press 4")
+- Press-4 profit calculator on the call (codex/business-calc)
 - Real-call test on Twilio (voices, Hindi/Telugu speech recognition)
 - Deployment, native-speaker check of Hindi and Telugu text
 - Submission: PPT, architecture diagram, 3-5 min demo video, README

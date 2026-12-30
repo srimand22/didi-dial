@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from gtts import gTTS
 from pydantic import BaseModel, Field
 
+import business
 from store import Store
 from tutor import PHRASES, WELCOME_PARTS, Tutor, fixed_lines  # tutor imports llm, which loads .env
 
@@ -41,6 +42,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Didi Dial", lifespan=lifespan)
+app.include_router(business.router)
 store = Store()
 tutor = Tutor(store)
 

@@ -127,6 +127,26 @@ def test_silent_caller_is_hung_up():
     assert "<Hangup/>" in last
 
 
+def test_business_price():
+    plan = client.post("/api/business/price",
+                       json={"total_cost": 1000, "pieces": 20, "margin": 30}).json()
+    assert plan["cost_per_piece"] == 50 and plan["price"] == 65
+    assert plan["profit_per_piece"] == 15 and plan["total_profit"] == 300
+    assert "₹65" in plan["message"]
+    odd = client.post("/api/business/price",
+                      json={"total_cost": 100, "pieces": 3, "margin": 0, "lang": "hi"}).json()
+    assert odd["price"] == 34                              # 33.33 rounds up, never a loss
+    assert "मुनाफ़ा" in odd["message"]
+    bad = client.post("/api/business/price", json={"total_cost": 0, "pieces": 5})
+    assert bad.status_code == 422
+
+
+def test_business_ask_without_key():
+    reply = client.post("/api/business/ask", json={"question": "How to sell more?", "lang": "te"}).json()
+    assert reply["ai"] is False and "దీదీ" in reply["answer"]
+    assert client.post("/api/business/ask", json={"question": ""}).status_code == 422
+
+
 def test_admin_password():
     didi.ADMIN_PASSWORD = "secret"
     try:

@@ -253,3 +253,47 @@ chatForm.onsubmit = e => {
   chatText.value = "";
   sendChat(text);
 };
+
+// ---------- business helper ----------
+
+const bizLang = document.getElementById("bizLang");
+
+function showResult(el, text) {
+  el.textContent = text;   // textContent, so an answer can never inject HTML
+  el.hidden = false;
+}
+
+async function postJson(path, body) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return res.ok ? res.json() : null;
+}
+
+document.getElementById("priceForm").onsubmit = async event => {
+  event.preventDefault();
+  const result = document.getElementById("priceResult");
+  const plan = await postJson("/api/business/price", {
+    total_cost: Number(document.getElementById("totalCost").value),
+    pieces: Number(document.getElementById("pieces").value),
+    margin: Number(document.getElementById("margin").value || 0),
+    lang: bizLang.value,
+  });
+  showResult(result, plan ? plan.message : "Please check the numbers and try again.");
+};
+
+document.getElementById("askForm").onsubmit = async event => {
+  event.preventDefault();
+  const result = document.getElementById("askResult");
+  const button = event.target.querySelector("button");
+  button.disabled = true;
+  showResult(result, "Didi is thinking…");
+  const reply = await postJson("/api/business/ask", {
+    question: document.getElementById("bizQuestion").value,
+    lang: bizLang.value,
+  });
+  showResult(result, reply ? reply.answer : "Something went wrong. Please try again.");
+  button.disabled = false;
+};

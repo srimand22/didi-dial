@@ -26,6 +26,12 @@ export GEMINI_API_KEY=your-key    # or: ANTHROPIC_API_KEY=your-key
 
 Use Chrome for the demo: it has Hindi voices and voice input for the 🎤 Ask button.
 
+### Business helper (website)
+
+The **Business helper** tab has a price calculator (total cost, pieces, profit % →
+selling price, works without an AI key) and **Ask Business Didi** for questions on
+pricing, accounts and selling, answered by the LLM in Hindi, Telugu or English.
+
 ### Settings and safety
 
 Copy `.env.example` to `.env` (never commit it). Before putting the app online,

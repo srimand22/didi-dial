@@ -6,7 +6,7 @@
 <title>Didi Dial: Learn and Earn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari&family=Noto+Sans+Telugu&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=6">
+<link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
 
@@ -26,6 +26,7 @@
   <div class="tabs">
     <button class="tab active" data-tab="phone">Phone call demo</button>
     <button class="tab" data-tab="chat">Quiet text mode</button>
+    <button class="tab" data-tab="business">Business helper</button>
   </div>
 
   <!-- phone simulator -->
@@ -78,10 +79,44 @@
     </div>
   </section>
 
+  <!-- business helper -->
+  <section id="business" class="panel">
+    <div class="biz">
+      <div class="biz-lang">
+        Language:
+        <select id="bizLang">
+          <option value="hi">हिंदी</option>
+          <option value="te">తెలుగు</option>
+          <option value="en" selected>English</option>
+        </select>
+      </div>
+
+      <form class="biz-card" id="priceForm">
+        <h3>What price should I sell at?</h3>
+        <label>Total cost of making everything (₹)
+          <input id="totalCost" type="number" min="1" step="any" required placeholder="1000"></label>
+        <label>How many pieces did you make?
+          <input id="pieces" type="number" min="1" step="1" required placeholder="20"></label>
+        <label>Profit you want on each piece (%)
+          <input id="margin" type="number" min="0" max="300" step="any" value="30"></label>
+        <button>Work out my price</button>
+        <div class="biz-result" id="priceResult" hidden></div>
+      </form>
+
+      <form class="biz-card" id="askForm">
+        <h3>Ask Business Didi</h3>
+        <p class="hint">Pricing, keeping accounts, selling more, saving profit…</p>
+        <textarea id="bizQuestion" rows="3" maxlength="400" required
+          placeholder="How do I sell my pickles to more people?"></textarea>
+        <button>Ask</button>
+        <div class="biz-result" id="askResult" hidden></div>
+      </form>
+    </div>
+  </section>
+
   <section class="coming">
     <h2>Coming soon</h2>
     <div class="cards">
-      <div class="card"><b>Business help</b><span>Press 4 on the call: pricing, selling, keeping accounts</span></div>
       <div class="card"><b>More lessons</b><span>Savings, government schemes, tailoring, beauty work</span></div>
       <div class="card"><b>More languages</b><span>Tamil, Marathi, Bengali and more</span></div>
     </div>
@@ -90,6 +125,6 @@
 
 <footer>Team Setu · GHCI 27 Hackathon · <a href="/admin">Admin dashboard</a></footer>
 
-<script src="/static/app.js?v=6"></script>
+<script src="/static/app.js?v=7"></script>
 </body>
 </html>
