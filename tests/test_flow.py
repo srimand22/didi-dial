@@ -61,7 +61,7 @@ def test_pricing_lesson():
     start("t4")
     press("t4", "3")                                     # English
     reply = press("t4", "1")
-    assert reply["stage"] == "pick" and len(reply["choices"]) == 2
+    assert reply["stage"] == "pick" and len(reply["choices"]) == 3
     assert "Pricing" in reply["lines"][1]
     assert press("t4", "9")["stage"] == "pick"           # wrong key: list again
     reply = press("t4", "2")                             # lesson 2: pricing
@@ -74,6 +74,21 @@ def test_pricing_lesson():
     reply = press("t4", "1")
     assert reply["stage"] == "menu" and "never sell below" in reply["lines"][0]
     assert didi.store.get_state("t4")["done"] == ["pricing"]
+
+
+def test_savings_lesson():
+    start("t7")
+    press("t7", "1")
+    press("t7", "1")
+    reply = press("t7", "3")                             # lesson 3: savings
+    assert "10 रुपये" in reply["lines"][0]
+    press("t7", "1")
+    assert press("t7", "1")["stage"] == "quiz"
+    assert press("t7", "1")["stage"] == "lesson"         # bank account is right
+    assert press("t7", "1")["stage"] == "quiz"
+    assert press("t7", "2")["stage"] == "lesson"         # refuse the fee is right
+    assert press("t7", "1")["stage"] == "menu"
+    assert didi.store.get_state("t7")["done"] == ["savings"]
 
 
 def test_resume_keeps_the_right_lesson():

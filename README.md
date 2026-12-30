@@ -84,7 +84,7 @@ main demo. Exotel is the India-friendly option for a later version.
 2. Add its id to `LESSON_ORDER` at the top of `backend/tutor.py`.
 3. Run `python tests/test_flow.py`. A native speaker should check the Hindi and Telugu.
 
-Current lessons: 1. Safe UPI payments, 2. Pricing your product.
+Current lessons: 1. Safe UPI payments, 2. Pricing your product, 3. Saving money safely.
 
 ## Team split (suggested)
 

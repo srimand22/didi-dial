@@ -1,6 +1,6 @@
 # Didi Dial: Project Status
 
-Last updated: 30 Dec 2026 (branch `claude/business-didi`)
+Last updated: 30 Dec 2026 (branch `claude/lesson-3`)
 Deadline: submission window 1-3 Jan 2027 (target: 2 Jan)
 
 ## Architecture
@@ -37,6 +37,8 @@ Website speech ─> /api/tts (gTTS, cached mp3)
   completed lessons saved; lesson 2 "Pricing your product" in Hindi, Telugu, English
 - Website Business helper (claude/business-didi): price calculator (works with no AI key)
   and "Ask Business Didi" (LLM with a small-business prompt), in Hindi, Telugu, English
+- Lesson 3 "Saving money safely" (claude/lesson-3): daily saving, bank/post office account,
+  prize and loan-app scams, in Hindi, Telugu, English
 
 ## In progress
 
@@ -44,7 +46,7 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 
 ## Pending
 
-- Lesson 3 (e.g. saving money); native-speaker check of lesson 2
+- Native-speaker check of lessons 2 and 3
 - Press-4 profit calculator on the call (codex/business-calc)
 - Real-call test on Twilio (voices, Hindi/Telugu speech recognition)
 - Deployment, native-speaker check of Hindi and Telugu text

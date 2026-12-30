@@ -1,0 +1,103 @@
+{
+  "id": "savings",
+  "title": {
+    "hi": "छोटी बचत, सुरक्षित पैसा",
+    "te": "చిన్న పొదుపు, సురక్షితమైన డబ్బు",
+    "en": "Saving money safely"
+  },
+  "steps": [
+    {
+      "type": "teach",
+      "text": {
+        "hi": "रोज़ थोड़ी बचत मिलकर बड़ी रकम बन जाती है। रोज़ के 10 रुपये महीने में लगभग 300 रुपये, और साल में 3600 रुपये से ज़्यादा हो जाते हैं।",
+        "te": "రోజూ కొంచెం పొదుపు చేస్తే పెద్ద మొత్తం అవుతుంది. రోజుకు 10 రూపాయలు నెలలో దాదాపు 300 రూపాయలు, ఏడాదిలో 3600 రూపాయల కంటే ఎక్కువ అవుతాయి.",
+        "en": "Saving a little every day adds up. Ten rupees a day becomes about 300 rupees in a month, and more than 3600 rupees in a year."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "अपनी बचत सिर्फ़ घर में न रखें, अपने नाम के बैंक या डाकघर खाते में रखें। वहाँ पैसा सुरक्षित रहता है, और बैंक थोड़ा ब्याज भी देता है।",
+        "te": "మీ పొదుపును ఇంట్లోనే కాకుండా, మీ పేరు మీద ఉన్న బ్యాంకు లేదా పోస్టాఫీసు ఖాతాలో ఉంచండి. అక్కడ డబ్బు సురక్షితంగా ఉంటుంది, బ్యాంకు కొంచెం వడ్డీ కూడా ఇస్తుంది.",
+        "en": "Keep your savings in a bank or post office account in your own name, not only at home. The money stays safe there, and the bank even pays you a little interest."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "आपकी बचत सबसे सुरक्षित कहाँ है? अपने नाम के बैंक या डाकघर खाते के लिए 1, घर के डिब्बे के लिए 2 दबाइए।",
+        "te": "మీ పొదుపు డబ్బు ఎక్కడ అత్యంత సురక్షితం? మీ పేరు మీద బ్యాంకు లేదా పోస్టాఫీసు ఖాతాకు 1, ఇంట్లో డబ్బాకు 2 నొక్కండి.",
+        "en": "Where is your saved money safest? Press 1 for a bank or post office account in your name, 2 for a box at home."
+      },
+      "options": {
+        "hi": {
+          "1": "अपने नाम का बैंक या डाकघर खाता",
+          "2": "घर का डिब्बा"
+        },
+        "te": {
+          "1": "మీ పేరు మీద బ్యాంకు లేదా పోస్టాఫీసు ఖాతా",
+          "2": "ఇంట్లో డబ్బా"
+        },
+        "en": {
+          "1": "A bank or post office account in my name",
+          "2": "A box at home"
+        }
+      },
+      "answer": "1",
+      "explain": {
+        "hi": "अपने नाम का बैंक या डाकघर खाता पैसे को चोरी और आग से बचाता है, और उसमें से सिर्फ़ आप ही पैसे निकाल सकती हैं।",
+        "te": "మీ పేరు మీద ఉన్న బ్యాంకు లేదా పోస్టాఫీసు ఖాతా డబ్బును దొంగతనం, అగ్ని నుంచి కాపాడుతుంది, అందులోంచి మీరు మాత్రమే డబ్బు తీయగలరు.",
+        "en": "An account in your name keeps the money safe from theft and fire, and only you can take it out."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "बहुत अच्छे लगने वाले वादों से सावधान रहिए। अगर कोई कहे कि पैसे जल्दी दोगुने हो जाएँगे, या आपकी लॉटरी लगी है और पहले फ़ीस भरनी होगी, तो यह धोखा है।",
+        "te": "చాలా బాగున్నట్టు అనిపించే హామీల పట్ల జాగ్రత్త. డబ్బు త్వరగా రెట్టింపు అవుతుందని, లేదా మీకు లాటరీ తగిలింది ముందు ఫీజు కట్టాలని ఎవరైనా చెబితే, అది మోసం.",
+        "en": "Be careful of offers that sound too good. If someone says your money will double quickly, or that you won a lottery and must pay a fee first, it is a trick."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "एक फ़ोन आता है कि आपने एक लाख रुपये का इनाम जीता है, पर पहले एक हज़ार रुपये फ़ीस भरनी होगी। आप क्या करेंगी? फ़ीस भरने के लिए 1, मना करके फ़ोन काटने के लिए 2 दबाइए।",
+        "te": "మీరు లక్ష రూపాయల బహుమతి గెలిచారని, కానీ ముందు వెయ్యి రూపాయల ఫీజు కట్టాలని ఒక ఫోన్ వస్తుంది. మీరు ఏం చేస్తారు? ఫీజు కట్టడానికి 1, వద్దని చెప్పి ఫోన్ కట్ చేయడానికి 2 నొక్కండి.",
+        "en": "A caller says you won a prize of one lakh rupees, but you must first pay a fee of one thousand rupees. What do you do? Press 1 to pay the fee, 2 to refuse and cut the call."
+      },
+      "options": {
+        "hi": {
+          "1": "फ़ीस भरना",
+          "2": "मना करके फ़ोन काटना"
+        },
+        "te": {
+          "1": "ఫీజు కట్టడం",
+          "2": "వద్దని చెప్పి ఫోన్ కట్ చేయడం"
+        },
+        "en": {
+          "1": "Pay the fee",
+          "2": "Refuse and cut the call"
+        }
+      },
+      "answer": "2",
+      "explain": {
+        "hi": "असली इनाम के लिए कभी पहले पैसे नहीं माँगे जाते। यह धोखा है। फ़ोन काटिए और अपने परिवार या स्वयं सहायता समूह को बताइए।",
+        "te": "నిజమైన బహుమతికి ఎప్పుడూ ముందు డబ్బు అడగరు. ఇది మోసం. ఫోన్ కట్ చేసి మీ కుటుంబానికి లేదా స్వయం సహాయక సంఘానికి చెప్పండి.",
+        "en": "A real prize never asks you to pay first. This is a scam. Cut the call and tell your family or your self-help group."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "कोई भी बचत योजना या कर्ज़ लेने से पहले अपने बैंक, डाकघर या स्वयं सहायता समूह से पूछिए। ऐसे अनजान ऐप से कभी कर्ज़ न लें जो आपके संपर्क और फ़ोटो माँगते हैं।",
+        "te": "ఏ పొదుపు పథకంలో చేరే ముందు లేదా అప్పు తీసుకునే ముందు, మీ బ్యాంకు, పోస్టాఫీసు లేదా స్వయం సహాయక సంఘాన్ని అడగండి. మీ కాంటాక్టులు, ఫోటోలు అడిగే తెలియని యాప్‌ల నుంచి ఎప్పుడూ అప్పు తీసుకోకండి.",
+        "en": "Before joining any savings scheme or taking a loan, ask your bank, post office or self-help group. Never take a loan from an unknown app that asks for your contacts and photos."
+      }
+    }
+  ],
+  "recap": {
+    "hi": "आज हमने सीखा: रोज़ थोड़ी बचत कीजिए, बचत अपने नाम के बैंक या डाकघर खाते में रखिए, इनाम के लिए कभी पैसे मत भरिए, और हर योजना अपने बैंक या स्वयं सहायता समूह से जाँचिए।",
+    "te": "ఈ రోజు మనం నేర్చుకున్నాం: రోజూ కొంచెం పొదుపు చేయండి, పొదుపును మీ పేరు మీద బ్యాంకు లేదా పోస్టాఫీసు ఖాతాలో ఉంచండి, బహుమతి కోసం ఎప్పుడూ డబ్బు కట్టకండి, ప్రతి పథకాన్ని బ్యాంకు లేదా స్వయం సహాయక సంఘంతో సరిచూసుకోండి.",
+    "en": "Today we learned: save a little every day, keep savings in a bank or post office account in your name, never pay money to claim a prize, and check every scheme with your bank or self-help group."
+  }
+}
