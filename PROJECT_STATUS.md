@@ -1,6 +1,6 @@
 # Didi Dial: Project Status
 
-Last updated: 30 Dec 2026 (branch `claude/lesson-3`)
+Last updated: 30 Dec 2026 (branch `claude/deploy`)
 Deadline: submission window 1-3 Jan 2027 (target: 2 Jan)
 
 ## Architecture
@@ -39,6 +39,7 @@ Website speech ─> /api/tts (gTTS, cached mp3)
   and "Ask Business Didi" (LLM with a small-business prompt), in Hindi, Telugu, English
 - Lesson 3 "Saving money safely" (claude/lesson-3): daily saving, bank/post office account,
   prize and loan-app scams, in Hindi, Telugu, English
+- Deployment setup (claude/deploy): render.yaml blueprint, version ranges in requirements.txt
 
 ## In progress
 
@@ -49,7 +50,7 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 - Native-speaker check of lessons 2 and 3
 - Press-4 profit calculator on the call (codex/business-calc)
 - Real-call test on Twilio (voices, Hindi/Telugu speech recognition)
-- Deployment, native-speaker check of Hindi and Telugu text
+- Deploy on Render (render.yaml ready; needs the team lead's Render account)
 - Submission: PPT, architecture diagram, 3-5 min demo video, README
 
 ## Known issues

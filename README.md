@@ -39,6 +39,18 @@ set `ADMIN_PASSWORD`: the dashboard then asks for it (any username). For a real
 phone line also set `TWILIO_AUTH_TOKEN` and `PUBLIC_BASE_URL`, so only genuine
 Twilio requests are accepted.
 
+### Put it online (Render, free)
+
+1. Sign in at render.com with GitHub, then **New → Blueprint** and pick this repo.
+   `render.yaml` sets everything up.
+2. When asked, type in `GEMINI_API_KEY` and `ADMIN_PASSWORD` (leave the Twilio ones empty
+   unless you use a real phone line). They stay in Render, never in the repo.
+3. Open the `https://didi-dial-….onrender.com` link Render gives you.
+
+The free plan sleeps after a while, so the first visit can take about a minute, and
+learner progress resets when it restarts. For a real Twilio call, run locally with ngrok
+instead (Twilio gives up if the server is asleep).
+
 ### Tests
 
 ```bash

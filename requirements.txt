@@ -1,5 +1,5 @@
-fastapi
-uvicorn
-httpx
-python-multipart
-gTTS
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+httpx>=0.27,<1
+python-multipart>=0.0.9
+gTTS>=2.5,<3
