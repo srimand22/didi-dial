@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 import business
 from store import Store
 from tutor import PHRASES, WELCOME_PARTS, Tutor, fixed_lines  # tutor imports llm, which loads .env
+from telephony import router as telephony_router
 
 FRONTEND = Path(__file__).parent.parent / "frontend"
 AUDIO_DIR = Path(__file__).parent / "audio_cache"
@@ -43,6 +44,7 @@ async def lifespan(app):
 
 app = FastAPI(title="Didi Dial", lifespan=lifespan)
 app.include_router(business.router)
+app.include_router(telephony_router)
 store = Store()
 tutor = Tutor(store)
 

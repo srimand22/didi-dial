@@ -1,20 +1,21 @@
 # Didi Dial: Project Status
 
-Last updated: 30 Dec 2026 (branch `claude/deploy`)
+Last updated: 30 Dec 2026 (branch `codex/exotel-twilio-callback`)
 Deadline: submission window 1-3 Jan 2027 (target: 2 Jan)
 
 ## Architecture
 
 ```
-Phone (Twilio) ──> POST /voice/twilio ─┐
-                                       ├─> tutor.py (one call flow) ─> llm.py (Gemini / Claude)
-Website (browser) ─> /api/start, /api/turn ┘          │
-                                                       └─> store.py (SQLite: progress + events)
+Phone (Exotel) ─> GET /voice/exotel ─> Twilio callback ─> POST /voice/twilio ─┐
+Website (browser) ─> /api/start, /api/turn ───────────────────────────────────┤
+                                                                             └─> tutor.py ─> llm.py
+                                                                                   └─> store.py
 Admin page ─> /api/stats (password protected)
 Website speech ─> /api/tts (gTTS, cached mp3)
 ```
 
 - `backend/app.py`: routes, Twilio webhook, admin password, speech endpoint
+- `backend/telephony.py`: Exotel webhook, allowlisted Twilio callback, cooldown, live call test endpoint
 - `backend/tutor.py`: language pick, menu, lesson, quiz, re-explain, resume
 - `backend/llm.py`: free questions and simpler explanations (falls back to script with no key)
 - `backend/store.py`: learner state and event log
@@ -29,7 +30,7 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 - Resume an unfinished lesson on the next call
 - Website phone simulator + quiet text mode, sharing progress
 - Admin dashboard with live stats
-- Twilio webhook for a real phone line (not yet tested on a real call)
+- Twilio lesson webhook for a real phone line (TwiML tested with fake requests; no live call yet)
 - Safety fixes (claude/hardening): admin password, masked phone numbers, input checks,
   Twilio signature check, hang up after 3 silences, Gemini key kept out of URLs and logs,
   speech endpoint limits, thread-safe database, test script
@@ -37,26 +38,36 @@ Website speech ─> /api/tts (gTTS, cached mp3)
   completed lessons saved; lesson 2 "Pricing your product" in Hindi, Telugu, English
 - Website Business helper (claude/business-didi): price calculator (works with no AI key)
   and "Ask Business Didi" (LLM with a small-business prompt), in Hindi, Telugu, English
+- Press-4 phone business calculator: asks cost and selling price, then reports
+  per-item profit or loss in Hindi, Telugu, and English
+- Exotel Passthru webhook and website `Call me` endpoint request the same
+  allowlisted Twilio callback; a two-minute per-number cooldown is stored in SQLite
+- Website text mode: lesson suggestions plus offline answers for common UPI safety questions
+- Website text controls follow the selected Hindi, Telugu, or English language; phone labels and speech-recognition guidance do too
+- Phone simulator falls back to browser speech when server audio cannot play and shows a readable message if no browser voice is available
 - Lesson 3 "Saving money safely" (claude/lesson-3): daily saving, bank/post office account,
   prize and loan-app scams, in Hindi, Telugu, English
 - Deployment setup (claude/deploy): render.yaml blueprint, version ranges in requirements.txt
 
 ## In progress
 
-- `codex/missed-call`: missed call -> automatic callback (Twilio)
+- Final checks and owner review on `codex/exotel-twilio-callback`
 
 ## Pending
 
 - Native-speaker check of lessons 2 and 3
-- Press-4 profit calculator on the call (codex/business-calc)
-- Real-call test on Twilio (voices, Hindi/Telugu speech recognition)
+- Real-call test on Twilio (requires callback settings and a verified trial recipient; voices and Hindi/Telugu speech recognition)
+- Test Exotel Passthru to confirm `CallFrom` format and trial PIN/KYC restrictions
 - Deploy on Render (render.yaml ready; needs the team lead's Render account)
 - Submission: PPT, architecture diagram, 3-5 min demo video, README
 
 ## Known issues
 
 - Twilio voice names (`Google.*-IN-Standard-A`) not yet confirmed on a real call
+- Twilio cannot use a +91 caller ID for outbound India calls; use a permitted non-Indian caller ID
+- Exotel trial calls from unverified callers may require a trial PIN; live public access may need KYC
 - Website speech uses gTTS (unofficial Google endpoint); can fail or rate-limit
+- Browser speech fallback depends on the voices installed in the learner's browser/device, especially for Telugu
 - Phone numbers are stored in plain text in the local SQLite file
 - Without ADMIN_PASSWORD the dashboard is open (a warning is printed at startup)
 

@@ -156,6 +156,21 @@ def test_business_price():
     assert bad.status_code == 422
 
 
+def test_phone_business_helper():
+    start("t8")
+    press("t8", "3")
+    reply = press("t8", "4")
+    assert reply["stage"] == "business_cost"
+    assert press("t8", "not a number")["stage"] == "business_cost"
+    assert press("t8", "25")["stage"] == "business_price"
+    reply = press("t8", "40")
+    assert reply["stage"] == "business_result" and "profit 15 rupees" in reply["lines"][0]
+    assert press("t8", "1")["stage"] == "business_cost"
+    press("t8", "40")
+    reply = press("t8", "20")
+    assert "loss 20 rupees" in reply["lines"][0]
+
+
 def test_business_ask_without_key():
     reply = client.post("/api/business/ask", json={"question": "How to sell more?", "lang": "te"}).json()
     assert reply["ai"] is False and "దీదీ" in reply["answer"]
@@ -186,6 +201,115 @@ def test_twilio_signature():
         assert ok.status_code == 200
     finally:
         didi.TWILIO_AUTH_TOKEN = ""
+
+
+def test_indian_callback_number_normalization():
+    import telephony
+
+    assert telephony._normalize_indian_number("09876543210") == "+919876543210"
+    assert telephony._normalize_indian_number("9876543210") == "+919876543210"
+    assert telephony._normalize_indian_number("+919876543210") == "+919876543210"
+    assert telephony._normalize_indian_number("+14155550123") is None
+
+    settings = {
+        "TWILIO_ACCOUNT_SID": "AC" + "0" * 32,
+        "TWILIO_AUTH_TOKEN": "test-token",
+        "TWILIO_NUMBER": "+919876543210",
+        "PUBLIC_BASE_URL": "https://example.test",
+    }
+    old_settings = {key: os.environ.get(key) for key in settings}
+    try:
+        os.environ.update(settings)
+        assert telephony._callback_settings() is None
+    finally:
+        for key, value in old_settings.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def test_exotel_callback_and_call_me_are_allowlisted_and_throttled():
+    import telephony
+
+    settings = {
+        "TWILIO_ACCOUNT_SID": "AC" + "0" * 32,
+        "TWILIO_AUTH_TOKEN": "test-token",
+        "TWILIO_NUMBER": "+15550000000",
+        "PUBLIC_BASE_URL": "http://testserver",
+        "ALLOWED_NUMBERS": "+919876543210, 9876543211",
+    }
+    old_settings = {key: os.environ.get(key) for key in settings}
+    calls = []
+
+    async def fake_callback(caller, reserved_at):
+        calls.append(caller)
+        return True
+
+    old_callback = telephony._place_callback
+    try:
+        os.environ.update(settings)
+        telephony._place_callback = fake_callback
+        first = client.get("/voice/exotel", params={"CallFrom": "09876543210"})
+        duplicate = client.get("/voice/exotel", params={"CallFrom": "09876543210"})
+        ignored = client.get("/voice/exotel", params={"CallFrom": "09999999999"})
+        assert first.status_code == duplicate.status_code == 200
+        assert ignored.status_code == 200
+        assert calls == ["+919876543210"]
+        assert client.get("/api/config").json() == {"real_calls": True}
+
+        direct = client.post("/api/call-me", json={"phone": "+919876543211"})
+        assert direct.status_code == 202
+        assert direct.json() == {"ok": True}
+        assert calls == ["+919876543210", "+919876543211"]
+        duplicate_direct = client.post("/api/call-me", json={"phone": "9876543211"})
+        assert duplicate_direct.status_code == 429
+        assert duplicate_direct.json()["ok"] is False
+        assert "error" in duplicate_direct.json()
+        blocked = client.post("/api/call-me", json={"phone": "+919999999999"})
+        assert blocked.status_code == 403
+        assert blocked.json()["ok"] is False and "error" in blocked.json()
+        invalid = client.post("/api/call-me", json={"phone_number": "+919876543211"})
+        assert invalid.status_code == 400 and invalid.json()["ok"] is False
+    finally:
+        telephony._place_callback = old_callback
+        for key, value in old_settings.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        db = __import__("sqlite3").connect(telephony.DATABASE_PATH)
+        db.executemany(
+            "DELETE FROM callback_cooldowns WHERE caller = ?",
+            [("+919876543210",), ("+919876543211",)],
+        )
+        db.commit()
+        db.close()
+
+
+def test_real_call_config_is_boolean_and_secret_free():
+    old_settings = {
+        key: os.environ.get(key)
+        for key in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_NUMBER", "PUBLIC_BASE_URL", "ALLOWED_NUMBERS")
+    }
+    try:
+        for key in old_settings:
+            os.environ.pop(key, None)
+        assert client.get("/api/config").json() == {"real_calls": False}
+        os.environ.update({
+            "TWILIO_ACCOUNT_SID": "AC" + "0" * 32,
+            "TWILIO_AUTH_TOKEN": "test-token",
+            "TWILIO_NUMBER": "+15550000000",
+            "PUBLIC_BASE_URL": "https://example.test",
+            "ALLOWED_NUMBERS": "+919876543210",
+        })
+        assert client.get("/api/config").json() == {"real_calls": True}
+    finally:
+        for key, value in old_settings.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 if __name__ == "__main__":
