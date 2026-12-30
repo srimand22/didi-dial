@@ -46,7 +46,8 @@ pricing, accounts and selling, answered by the LLM in Hindi, Telugu or English.
 Copy `.env.example` to `.env` (never commit it). Before putting the app online,
 set `ADMIN_PASSWORD`: the dashboard then asks for it (any username). For a real
 phone callback also set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`,
-`ALLOWED_NUMBERS` and `PUBLIC_BASE_URL`. `ALLOWED_NUMBERS` is a comma-separated
+`ALLOWED_NUMBERS` and `PUBLIC_BASE_URL`. To accept Exotel Passthru events, also set
+`EXOTEL_PASSTHRU_KEY` to a private random value. `ALLOWED_NUMBERS` is a comma-separated
 list of Indian test phones in `+91XXXXXXXXXX` format. Only these phones can
 receive callbacks.
 
@@ -99,7 +100,10 @@ to place a new outbound callback; Twilio runs the tutor at `/voice/twilio`.
 There is no transfer or bridge between Exotel and Twilio.
 
 1. In Exotel, create a call flow with **Greeting → Passthru → Hangup**. Set the
-   Passthru URL to `https://<public-host>/voice/exotel` and its method to GET.
+   Passthru URL to `https://<public-host>/voice/exotel?key=<EXOTEL_PASSTHRU_KEY>`
+   and its method to GET. Keep the key private; the endpoint rejects calls when
+   the configured key is missing or does not match. Since it is in a URL, keep
+   Exotel settings and request logs private and do not share screenshots containing it.
    Pass Exotel's `CallFrom` value to that endpoint. Route both Passthru results
    (200 and 302) to Hangup. Assign the flow to your ExoPhone.
 2. Set `PUBLIC_BASE_URL` to the exact public HTTPS URL for this server. For a

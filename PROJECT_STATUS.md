@@ -1,6 +1,6 @@
 # Didi Dial: Project Status
 
-Last updated: 30 Dec 2026 (branch `codex/exotel-twilio-callback`)
+Last updated: 30 Dec 2026 (branch `codex/business-call-prompts`)
 Deadline: submission window 1-3 Jan 2027 (target: 2 Jan)
 
 ## Architecture
@@ -42,6 +42,8 @@ Website speech ─> /api/tts (gTTS, cached mp3)
   per-item profit or loss in Hindi, Telugu, and English
 - Exotel Passthru webhook and website `Call me` endpoint request the same
   allowlisted Twilio callback; a two-minute per-number cooldown is stored in SQLite
+- Exotel Passthru requires the configured `EXOTEL_PASSTHRU_KEY`; business call prompts
+  explain typing amounts and pressing hash in Hindi, Telugu, and English
 - Website text mode: lesson suggestions plus offline answers for common UPI safety questions
 - Website text controls follow the selected Hindi, Telugu, or English language; phone labels and speech-recognition guidance do too
 - Phone simulator falls back to browser speech when server audio cannot play and shows a readable message if no browser voice is available
@@ -51,13 +53,14 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 
 ## In progress
 
-- Final checks and owner review on `codex/exotel-twilio-callback`
+- Final checks and owner review on `codex/business-call-prompts`
 
 ## Pending
 
 - Native-speaker check of lessons 2 and 3
 - Real-call test on Twilio (requires callback settings and a verified trial recipient; voices and Hindi/Telugu speech recognition)
 - Test Exotel Passthru to confirm `CallFrom` format and trial PIN/KYC restrictions
+- Live Twilio and Exotel calls still require provider settings and an approved test phone
 - Deploy on Render (render.yaml ready; needs the team lead's Render account)
 - Submission: PPT, architecture diagram, 3-5 min demo video, README
 

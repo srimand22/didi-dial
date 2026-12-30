@@ -287,6 +287,7 @@ def test_exotel_callback_and_call_me_are_allowlisted_and_throttled():
         "TWILIO_NUMBER": "+15550000000",
         "PUBLIC_BASE_URL": "http://testserver",
         "ALLOWED_NUMBERS": "+919876543210, 9876543211",
+        "EXOTEL_PASSTHRU_KEY": "test-exotel-key",
     }
     old_settings = {key: os.environ.get(key) for key in settings}
     calls = []
@@ -299,9 +300,11 @@ def test_exotel_callback_and_call_me_are_allowlisted_and_throttled():
     try:
         os.environ.update(settings)
         telephony._place_callback = fake_callback
-        first = client.get("/voice/exotel", params={"CallFrom": "09876543210"})
-        duplicate = client.get("/voice/exotel", params={"CallFrom": "09876543210"})
-        ignored = client.get("/voice/exotel", params={"CallFrom": "09999999999"})
+        unauthorized = client.get("/voice/exotel", params={"CallFrom": "09876543210"})
+        first = client.get("/voice/exotel", params={"CallFrom": "09876543210", "key": "test-exotel-key"})
+        duplicate = client.get("/voice/exotel", params={"CallFrom": "09876543210", "key": "test-exotel-key"})
+        ignored = client.get("/voice/exotel", params={"CallFrom": "09999999999", "key": "test-exotel-key"})
+        assert unauthorized.status_code == 403
         assert first.status_code == duplicate.status_code == 200
         assert ignored.status_code == 200
         assert calls == ["+919876543210"]
