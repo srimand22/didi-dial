@@ -14,7 +14,7 @@ import llm
 
 # Lessons in the order Didi offers them. To add one, put its JSON file
 # in backend/lessons/ and add its id here.
-LESSON_ORDER = ["upi_safety", "pricing", "savings"]
+LESSON_ORDER = ["upi_safety", "pricing", "savings", "accounts", "whatsapp_selling"]
 LESSON_DIR = Path(__file__).parent / "lessons"
 LESSONS = {
     lid: json.loads((LESSON_DIR / f"{lid}.json").read_text(encoding="utf-8"))

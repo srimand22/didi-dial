@@ -1,0 +1,85 @@
+{
+  "id": "accounts",
+  "title": {
+    "hi": "आसान हिसाब-किताब",
+    "te": "సులభమైన లెక్కలు",
+    "en": "Keeping simple accounts"
+  },
+  "steps": [
+    {
+      "type": "teach",
+      "text": {
+        "hi": "बिज़नेस का पैसा और घर का पैसा अलग रखिए। बिज़नेस के लिए अलग डिब्बा, पर्स या बैंक खाता रखिए। तभी पता चलेगा कि बिज़नेस सच में कितना कमा रहा है।",
+        "te": "వ్యాపారం డబ్బును, ఇంటి డబ్బును వేరువేరుగా ఉంచండి. వ్యాపారానికి వేరే డబ్బా, పర్సు లేదా బ్యాంకు ఖాతా పెట్టుకోండి. అప్పుడే వ్యాపారం నిజంగా ఎంత సంపాదిస్తోందో తెలుస్తుంది.",
+        "en": "Keep your business money separate from your home money. Use a separate box, purse or bank account for the business. Only then will you know how much the business really earns."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "हर बिक्री और हर खर्च उसी दिन एक कॉपी में लिखिए: तारीख, क्या बेचा या खरीदा, और कितने रुपये। जैसे: 5 तारीख, 4 बरनी अचार बेचा, 280 रुपये।",
+        "te": "ప్రతి అమ్మకాన్ని, ప్రతి ఖర్చును అదే రోజు ఒక పుస్తకంలో రాయండి: తేదీ, ఏం అమ్మారు లేదా కొన్నారు, ఎన్ని రూపాయలు. ఉదాహరణకు: 5వ తేదీ, 4 జాడీల ఊరగాయ అమ్మాను, 280 రూపాయలు.",
+        "en": "Write every sale and every expense in a notebook on the same day: the date, what you sold or bought, and how many rupees. For example: the 5th, sold 4 jars of pickle, 280 rupees."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "आज आपने 500 रुपये का अचार बेचा और 200 रुपये का तेल खरीदा। कॉपी में क्या लिखेंगी? दोनों लिखने के लिए 1, सिर्फ़ बिक्री लिखने के लिए 2 दबाइए।",
+        "te": "ఈ రోజు మీరు 500 రూపాయల ఊరగాయ అమ్మారు, 200 రూపాయల నూనె కొన్నారు. పుస్తకంలో ఏం రాస్తారు? రెండూ రాయడానికి 1, అమ్మకం మాత్రమే రాయడానికి 2 నొక్కండి.",
+        "en": "Today you sold pickles for 500 rupees and bought oil for 200 rupees. What do you write in the notebook? Press 1 to write both, 2 to write only the sale."
+      },
+      "options": {
+        "hi": {"1": "दोनों लिखना", "2": "सिर्फ़ बिक्री लिखना"},
+        "te": {"1": "రెండూ రాయడం", "2": "అమ్మకం మాత్రమే రాయడం"},
+        "en": {"1": "Write both", "2": "Write only the sale"}
+      },
+      "answer": "1",
+      "explain": {
+        "hi": "दोनों लिखने से ही असली कमाई पता चलती है: 500 में से 200 खर्च, यानी आज 300 रुपये का मुनाफ़ा।",
+        "te": "రెండూ రాస్తేనే నిజమైన సంపాదన తెలుస్తుంది: 500లో 200 ఖర్చు, అంటే ఈ రోజు 300 రూపాయల లాభం.",
+        "en": "Only by writing both do you see the real earning: 200 spent out of 500, so today's profit is 300 rupees."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "हर हफ़्ते जोड़िए: कुल बिक्री में से कुल खर्च घटाइए, जो बचे वह मुनाफ़ा है। जैसे: बिक्री 3000 रुपये, खर्च 2000 रुपये, तो मुनाफ़ा 1000 रुपये।",
+        "te": "ప్రతి వారం లెక్క వేయండి: మొత్తం అమ్మకాల నుంచి మొత్తం ఖర్చులు తీసేయండి, మిగిలింది లాభం. ఉదాహరణకు: అమ్మకాలు 3000 రూపాయలు, ఖర్చులు 2000 రూపాయలు, లాభం 1000 రూపాయలు.",
+        "en": "Every week, add it up: total sales minus total expenses is your profit. For example: sales of 3000 rupees and expenses of 2000 rupees give a profit of 1000 rupees."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "इस हफ़्ते बिक्री 2000 रुपये और खर्च 2500 रुपये हुआ। मुनाफ़ा हुआ या नुकसान? मुनाफ़े के लिए 1, नुकसान के लिए 2 दबाइए।",
+        "te": "ఈ వారం అమ్మకాలు 2000 రూపాయలు, ఖర్చులు 2500 రూపాయలు. లాభమా, నష్టమా? లాభానికి 1, నష్టానికి 2 నొక్కండి.",
+        "en": "This week, sales were 2000 rupees and expenses were 2500 rupees. Profit or loss? Press 1 for profit, 2 for loss."
+      },
+      "options": {
+        "hi": {"1": "मुनाफ़ा", "2": "नुकसान"},
+        "te": {"1": "లాభం", "2": "నష్టం"},
+        "en": {"1": "Profit", "2": "Loss"}
+      },
+      "answer": "2",
+      "explain": {
+        "hi": "खर्च बिक्री से 500 रुपये ज़्यादा है, इसलिए 500 रुपये का नुकसान हुआ। कॉपी देखकर पता कीजिए कि पैसा कहाँ ज़्यादा जा रहा है।",
+        "te": "ఖర్చులు అమ్మకాల కంటే 500 రూపాయలు ఎక్కువ, కాబట్టి 500 రూపాయల నష్టం. పుస్తకం చూసి డబ్బు ఎక్కడ ఎక్కువగా పోతోందో కనుక్కోండి.",
+        "en": "Expenses were 500 rupees more than sales, so it is a loss of 500 rupees. Check the notebook to see where the money is going."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "बिल, रसीद और UPI के पैसे आने के मैसेज संभालकर रखिए। और हर हफ़्ते खर्च करने से पहले मुनाफ़े का थोड़ा हिस्सा बचत में डालिए।",
+        "te": "బిల్లులు, రసీదులు, UPI డబ్బు వచ్చిన మెసేజ్‌లు జాగ్రత్తగా దాచుకోండి. ప్రతి వారం ఖర్చు చేసే ముందు లాభంలో కొంత భాగం పొదుపులో వేయండి.",
+        "en": "Keep your bills, receipts and UPI payment messages safe. And every week, put a part of the profit into savings before you spend it."
+      }
+    }
+  ],
+  "recap": {
+    "hi": "आज हमने सीखा: बिज़नेस का पैसा अलग रखिए, हर बिक्री और खर्च उसी दिन लिखिए, हर हफ़्ते मुनाफ़ा निकालिए, और मुनाफ़े का कुछ हिस्सा बचाइए।",
+    "te": "ఈ రోజు మనం నేర్చుకున్నాం: వ్యాపారం డబ్బు వేరుగా ఉంచండి, ప్రతి అమ్మకం, ఖర్చు అదే రోజు రాయండి, ప్రతి వారం లాభం లెక్కించండి, లాభంలో కొంత పొదుపు చేయండి.",
+    "en": "Today we learned: keep business money separate, write every sale and expense on the same day, work out the profit every week, and save part of it."
+  }
+}

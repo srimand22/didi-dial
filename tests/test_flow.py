@@ -61,7 +61,7 @@ def test_pricing_lesson():
     start("t4")
     press("t4", "3")                                     # English
     reply = press("t4", "1")
-    assert reply["stage"] == "pick" and len(reply["choices"]) == 3
+    assert reply["stage"] == "pick" and len(reply["choices"]) == 5
     assert "Pricing" in reply["lines"][1]
     assert press("t4", "9")["stage"] == "pick"           # wrong key: list again
     reply = press("t4", "2")                             # lesson 2: pricing
@@ -91,6 +91,35 @@ def test_savings_lesson():
     assert didi.store.get_state("t7")["done"] == ["savings"]
 
 
+def walk_lesson(user, key, answers):
+    """English learner opens lesson `key` and answers the two quizzes; returns the last reply."""
+    start(user)
+    press(user, "3")
+    press(user, "1")
+    reply = press(user, key)
+    assert reply["stage"] == "lesson"
+    for answer in answers:
+        while reply["stage"] == "lesson":
+            reply = press(user, "1")
+        assert reply["stage"] == "quiz"
+        reply = press(user, answer)
+    while reply["stage"] == "lesson":
+        reply = press(user, "1")
+    return reply
+
+
+def test_accounts_lesson():
+    reply = walk_lesson("t9", "4", ["1", "2"])
+    assert reply["stage"] == "menu" and "save part of it" in reply["lines"][0]
+    assert didi.store.get_state("t9")["done"] == ["accounts"]
+
+
+def test_whatsapp_lesson():
+    reply = walk_lesson("t10", "5", ["1", "2"])
+    assert reply["stage"] == "menu" and "PIN or OTP" in reply["lines"][0]
+    assert didi.store.get_state("t10")["done"] == ["whatsapp_selling"]
+
+
 def test_resume_keeps_the_right_lesson():
     start("t5")
     press("t5", "3")
@@ -118,7 +147,7 @@ def test_resume_names_lesson_and_offers_the_list():
     reply = press("t8", "3")
     assert reply["stage"] == "resume" and "Saving money safely" in reply["lines"][0]
     reply = press("t8", "2")                             # choose a lesson, not a restart
-    assert reply["stage"] == "pick" and len(reply["choices"]) == 3
+    assert reply["stage"] == "pick" and len(reply["choices"]) == 5
 
 
 def test_no_key_question_repeats_menu():

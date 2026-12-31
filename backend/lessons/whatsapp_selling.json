@@ -1,0 +1,85 @@
+{
+  "id": "whatsapp_selling",
+  "title": {
+    "hi": "WhatsApp पर सामान बेचना",
+    "te": "WhatsAppలో వస్తువులు అమ్మడం",
+    "en": "Selling on WhatsApp"
+  },
+  "steps": [
+    {
+      "type": "teach",
+      "text": {
+        "hi": "WhatsApp आपकी दुकान बन सकता है। अपने हर सामान की एक सूची बनाइए: साफ़ फ़ोटो, नाम, और दाम।",
+        "te": "WhatsApp మీ దుకాణం కావచ్చు. మీ ప్రతి వస్తువుకు ఒక జాబితా తయారు చేయండి: స్పష్టమైన ఫోటో, పేరు, ధర.",
+        "en": "WhatsApp can be your shop. Make a list of every product you sell: a clear photo, the name, and the price."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "फ़ोटो दिन की रोशनी में, सादे और साफ़ पीछे के हिस्से पर खींचिए। साथ में दाम और मात्रा साफ़ लिखिए, जैसे: आम का अचार, 500 ग्राम, 120 रुपये।",
+        "te": "ఫోటోను పగటి వెలుగులో, సాదా శుభ్రమైన నేపథ్యంలో తీయండి. దానితో ధర, పరిమాణం స్పష్టంగా రాయండి, ఉదాహరణకు: మామిడి ఊరగాయ, 500 గ్రాములు, 120 రూపాయలు.",
+        "en": "Take photos in daylight against a plain, clean background. Write the price and amount clearly with it, for example: mango pickle, 500 grams, 120 rupees."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "कौन सी फ़ोटो से ज़्यादा ग्राहक आएँगे? दिन की रोशनी में साफ़ फ़ोटो और दाम के लिए 1, अँधेरी और धुंधली फ़ोटो के लिए 2 दबाइए।",
+        "te": "ఏ ఫోటో వల్ల ఎక్కువ మంది కొనేవాళ్ళు వస్తారు? పగటి వెలుగులో స్పష్టమైన ఫోటో, ధరతో కలిపి అయితే 1, చీకటిగా మసకగా ఉన్న ఫోటో అయితే 2 నొక్కండి.",
+        "en": "Which photo will bring more buyers? Press 1 for a clear daylight photo with the price, 2 for a dark, blurry photo."
+      },
+      "options": {
+        "hi": {"1": "साफ़ फ़ोटो और दाम", "2": "अँधेरी, धुंधली फ़ोटो"},
+        "te": {"1": "స్పష్టమైన ఫోటో, ధర", "2": "చీకటి, మసక ఫోటో"},
+        "en": {"1": "Clear photo with price", "2": "Dark, blurry photo"}
+      },
+      "answer": "1",
+      "explain": {
+        "hi": "ग्राहक पहले फ़ोटो देखता है। साफ़ फ़ोटो और लिखा हुआ दाम भरोसा देता है, और बार-बार दाम पूछना नहीं पड़ता।",
+        "te": "కొనేవాళ్ళు ముందు ఫోటో చూస్తారు. స్పష్టమైన ఫోటో, రాసిన ధర నమ్మకం ఇస్తాయి, మళ్ళీ మళ్ళీ ధర అడగాల్సిన పని ఉండదు.",
+        "en": "Buyers look at the photo first. A clear photo and a written price build trust, and they don't have to keep asking the price."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "अपनी सूची परिवार, मोहल्ले और स्वयं सहायता समूह के ग्रुप में भेजिए, और स्टेटस पर लगाइए। खुश ग्राहकों से कहिए कि वे दूसरों को बताएँ।",
+        "te": "మీ జాబితాను కుటుంబం, చుట్టుపక్కల వాళ్ళు, స్వయం సహాయక సంఘం గ్రూపుల్లో పంపండి, స్టేటస్‌లో పెట్టండి. సంతోషంగా ఉన్న కొనేవాళ్ళను ఇతరులకు చెప్పమని అడగండి.",
+        "en": "Share your list in family, neighbourhood and self-help group chats, and post it on your status. Ask happy customers to tell others."
+      }
+    },
+    {
+      "type": "quiz",
+      "question": {
+        "hi": "एक ग्राहक कहता है कि उसने UPI से पैसे भेज दिए। सामान भेजने से पहले क्या करेंगी? ग्राहक का भेजा स्क्रीनशॉट मानने के लिए 1, अपने UPI ऐप में पैसे आने का मैसेज देखने के लिए 2 दबाइए।",
+        "te": "ఒక కస్టమర్ UPI ద్వారా డబ్బు పంపానని చెబుతారు. వస్తువు పంపే ముందు ఏం చేస్తారు? కస్టమర్ పంపిన స్క్రీన్‌షాట్ నమ్మడానికి 1, మీ సొంత UPI యాప్‌లో డబ్బు వచ్చిన మెసేజ్ చూడటానికి 2 నొక్కండి.",
+        "en": "A customer says they paid you by UPI. Before sending the goods, what do you do? Press 1 to trust a screenshot the customer sends, 2 to check the payment in your own UPI app."
+      },
+      "options": {
+        "hi": {"1": "स्क्रीनशॉट मान लेना", "2": "अपने ऐप में पैसे देखना"},
+        "te": {"1": "స్క్రీన్‌షాట్ నమ్మడం", "2": "సొంత యాప్‌లో డబ్బు చూడటం"},
+        "en": {"1": "Trust the screenshot", "2": "Check my own app"}
+      },
+      "answer": "2",
+      "explain": {
+        "hi": "स्क्रीनशॉट नकली बनाया जा सकता है। पैसे आए हैं या नहीं, यह सिर्फ़ अपने UPI ऐप या बैंक के मैसेज से पक्का कीजिए।",
+        "te": "స్క్రీన్‌షాట్‌ను నకిలీగా తయారు చేయవచ్చు. డబ్బు వచ్చిందో లేదో మీ సొంత UPI యాప్ లేదా బ్యాంకు మెసేజ్‌తో మాత్రమే నిర్ధారించుకోండి.",
+        "en": "A screenshot can be faked. Confirm the money arrived only in your own UPI app or your bank's message."
+      }
+    },
+    {
+      "type": "teach",
+      "text": {
+        "hi": "ग्राहक को जल्दी और प्यार से जवाब दीजिए, और सामान पहुँचने का समय बताइए। किसी भी ग्राहक को अपना पिन या OTP कभी मत बताइए।",
+        "te": "కస్టమర్‌కు త్వరగా, మర్యాదగా జవాబివ్వండి, వస్తువు ఎప్పుడు అందుతుందో చెప్పండి. మీ పిన్ లేదా OTP ఏ కస్టమర్‌కూ ఎప్పుడూ చెప్పకండి.",
+        "en": "Reply to customers quickly and kindly, and tell them when the goods will arrive. Never tell any customer your PIN or OTP."
+      }
+    }
+  ],
+  "recap": {
+    "hi": "आज हमने सीखा: साफ़ फ़ोटो और दाम के साथ सूची बनाइए, ग्रुप और स्टेटस पर बाँटिए, सामान भेजने से पहले अपने ऐप में पैसे देखिए, और पिन या OTP कभी मत बताइए।",
+    "te": "ఈ రోజు మనం నేర్చుకున్నాం: స్పష్టమైన ఫోటో, ధరతో జాబితా చేయండి, గ్రూపుల్లో, స్టేటస్‌లో పంచుకోండి, వస్తువు పంపే ముందు మీ యాప్‌లో డబ్బు చూడండి, పిన్ లేదా OTP ఎప్పుడూ చెప్పకండి.",
+    "en": "Today we learned: make a list with clear photos and prices, share it in groups and on your status, check your own app before sending goods, and never share your PIN or OTP."
+  }
+}
