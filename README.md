@@ -16,13 +16,26 @@ Open:
 - http://localhost:8000 : website, phone-call demo and text mode
 - http://localhost:8000/admin : live admin dashboard
 
-The demo works with **no API key**: lessons, quizzes, re-explain and resume
-are all scripted. Add a key to make Didi answer free questions:
+The scripted lessons, quizzes, re-explain and resume work with **no AI API key**.
+Open-ended questions in Ask Didi, Voice and Business Didi need a provider key on
+the backend. Configure one in the server environment:
 
-```bash
-export LLM_PROVIDER=gemini        # or: claude
-export GEMINI_API_KEY=your-key    # or: ANTHROPIC_API_KEY=your-key
+```powershell
+$env:LLM_PROVIDER = "gemini"
+$env:GEMINI_API_KEY = "paste-your-private-key-here"
+cd backend
+uvicorn app:app --reload
 ```
+
+For Claude, set `LLM_PROVIDER` to `claude` and set `ANTHROPIC_API_KEY` instead.
+Set these in the terminal that starts the backend, or in your private local
+environment file. Restart the backend after changing them.
+
+The key is a private credential issued by Google Gemini or Anthropic Claude.
+It belongs only in the backend's environment, never in browser code or chat.
+`GET /api/config` reports whether AI answers are configured as
+`{"ai_answers": true|false}`; it never returns the key. `real_calls` in the
+same response is a separate Twilio readiness flag.
 
 Use Chrome for the demo: it has Hindi voices and voice input for the 🎤 Ask button.
 
@@ -131,11 +144,10 @@ Exotel trial callers outside the verified account may be asked for the trial
 PIN. An Exotel trial does not automatically allow calls from every number in
 India; check the account's KYC and production limits with Exotel.
 
-In the website's quiet text mode, Didi asks what the learner wants to learn.
-Choose a lesson to see Safe UPI payments, Pricing your product, and Saving
-money safely, or choose business help or Ask Didi. Without an AI key, Ask Didi
-answers common UPI safety questions; general free-form questions need Gemini
-or Claude to be configured.
+In Ask Didi, the learner can ask a question directly. Didi does not redirect an
+unanswered question into a UPI lesson or suggest a lesson. If no AI provider is
+configured, the site says that open-ended answers are unavailable; scripted
+lessons remain available if the learner chooses Lessons.
 
 Keep Twilio values private and never commit real values. Trial limits and
 number availability can vary by country and account.

@@ -82,10 +82,9 @@ async function askDidi(text) {
   typing.remove();
 
   if (data && !data.ai) {
-    // no AI key on the server: say so plainly and send her to the lessons
+    // Be honest when AI answers are unavailable; don't redirect to a lesson.
     askHistory.pop();
-    addMessage(t("no_ai"), "didi");
-    addButtons([lessonButton("1"), lessonButton("2"), lessonButton("3")]);
+    addMessage(data.reply || t("no_ai"), "didi");
     return;
   }
   const reply = data ? data.reply : t("chat_offline");
@@ -97,6 +96,8 @@ async function askDidi(text) {
 
 // ---------- "Lessons" (same lessons as the phone call, in text) ----------
 
+const ALL_LESSONS = ["1", "2", "3", "4", "5"];   // keys in the tutor's lesson list
+
 function lessonButton(key) {
   return [t("lesson_" + key), () => openLesson(key)];
 }
@@ -106,9 +107,8 @@ function showLessonButtons() {
   const always = [key("#", t("q_menu")), key("*", t("q_lang"))];
   const byStage = {
     // the menu shows the lessons themselves, so nothing starts until she picks one
-    menu: [lessonButton("1"), lessonButton("2"), lessonButton("3"),
-           key("2", t("q_ask")), key("4", t("q_business"))],
-    pick: [lessonButton("1"), lessonButton("2"), lessonButton("3")],
+    menu: [...ALL_LESSONS.map(lessonButton), key("2", t("q_ask")), key("4", t("q_business"))],
+    pick: ALL_LESSONS.map(lessonButton),
     resume: [key("1", t("q_continue")), key("2", t("q_choose"))],
     lesson: [key("1", t("q_next")), key("2", t("q_repeat"))],
     quiz: [key("1", "1"), key("2", "2")],
@@ -288,7 +288,7 @@ async function voiceAnswer(text) {
   if (!voiceOn) return;
   let reply;
   if (!data) reply = t("chat_offline");
-  else if (!data.ai) reply = t("no_ai_voice");
+  else if (!data.ai) reply = data.reply || t("no_ai_voice");
   else reply = data.reply;
   if (data && data.ai) voiceHistory.push({ role: "assistant", text: reply });
   else voiceHistory.pop();
