@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 import business
 import llm
 from store import Store
-from tutor import LESSONS, PHRASES, WELCOME_PARTS, Tutor, fixed_lines  # tutor imports llm, which loads .env
+from tutor import LESSON_KEYS, LESSONS, PHRASES, WELCOME_PARTS, Tutor, fixed_lines  # tutor imports llm, which loads .env
 from telephony import _callback_settings
 from telephony import router as telephony_router
 
@@ -105,6 +105,24 @@ def chat(body: ChatIn):
     store.log(body.user_id, "web", "chat", body.lang)
     reply = llm.chat(turns, body.lang)
     return {"reply": reply or CHAT_NO_AI[body.lang], "ai": reply is not None}
+
+
+@app.get("/api/progress")
+def progress(user_id: str = Query(pattern=r"^[A-Za-z0-9_-]{1,40}$"), lang: Literal["hi", "te", "en"] = "en"):
+    """Which lessons this learner has finished, for the badges on the website."""
+    state = store.get_state(user_id) or {}
+    done = state.get("done", [])
+    lessons = []
+    for key, lid in LESSON_KEYS.items():
+        current = state.get("unfinished") and state.get("lesson") == lid
+        lessons.append({
+            "key": key,
+            "id": lid,
+            "title": LESSONS[lid]["title"][lang],
+            "done": lid in done,
+            "in_progress": bool(current),
+        })
+    return {"lessons": lessons, "done": len(done), "total": len(lessons)}
 
 
 @app.get("/api/config")

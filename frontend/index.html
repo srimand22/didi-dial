@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=9">
+<link rel="stylesheet" href="/static/style.css?v=10">
 </head>
 <body>
 
@@ -41,13 +41,30 @@
   <!-- home -->
   <section class="view" id="view-home">
     <div class="hero">
-      <h1 data-i18n="hero_title">Learn and earn, with an elder sister on call.</h1>
-      <p data-i18n="hero_text"></p>
-      <div class="hero-langs">
-        <span lang="hi">नमस्ते, मैं दीदी हूँ</span>
-        <span lang="te">నమస్తే, నేను దీదీ</span>
-        <span lang="en">Hello, I’m Didi</span>
+      <div class="hero-text">
+        <h1 data-i18n="hero_title">Learn and earn, with an elder sister on call.</h1>
+        <p data-i18n="hero_text"></p>
+        <div class="hero-langs">
+          <span lang="hi">नमस्ते, मैं दीदी हूँ</span>
+          <span lang="te">నమస్తే, నేను దీదీ</span>
+          <span lang="en">Hello, I’m Didi</span>
+        </div>
       </div>
+      <div class="hero-didi">
+        <img src="/static/didi.svg" alt="Didi, a friendly woman wearing a headset" width="240" height="240">
+        <span class="bubble" data-i18n="hero_bubble"></span>
+      </div>
+    </div>
+
+    <div class="card progress-card" id="progressCard">
+      <div class="progress-head">
+        <h3 data-i18n="progress_title"></h3>
+        <span class="muted" id="progressCount"></span>
+      </div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <div class="badges" id="badges"></div>
+      <p class="muted" id="progressHint"></p>
+      <button class="next-lesson" id="nextLessonBtn" hidden></button>
     </div>
 
     <div class="tiles">
@@ -68,6 +85,8 @@
         <button data-lesson="1" data-i18n="lesson_1"></button>
         <button data-lesson="2" data-i18n="lesson_2"></button>
         <button data-lesson="3" data-i18n="lesson_3"></button>
+        <button data-lesson="4" data-i18n="lesson_4"></button>
+        <button data-lesson="5" data-i18n="lesson_5"></button>
       </div>
       <p class="muted" data-i18n="coming_soon"></p>
     </div>
@@ -99,7 +118,7 @@
 
         <!-- incoming call screen -->
         <div class="incoming" id="incoming" hidden>
-          <div class="incoming-avatar">दी</div>
+          <img class="incoming-avatar" src="/static/didi.svg" alt="">
           <div class="incoming-name">Didi Dial</div>
           <div class="incoming-sub" data-i18n="incoming"></div>
           <div class="incoming-actions">
@@ -197,6 +216,23 @@
 
 </main>
 
+<!-- certificate after a lesson -->
+<div class="modal" id="certificate" hidden>
+  <div class="certificate" id="certCard">
+    <div class="cert-badge" id="certBadge">⭐</div>
+    <h2 data-i18n="cert_title"></h2>
+    <input class="cert-name" id="certName" data-i18n-ph="cert_name_ph" maxlength="40" aria-label="Name">
+    <p data-i18n="cert_line"></p>
+    <p class="cert-lesson" id="certLesson"></p>
+    <p class="muted"><span id="certDate"></span> · <span data-i18n="cert_from"></span></p>
+    <div class="cert-actions">
+      <button id="certNext" hidden></button>
+      <button class="ghost" id="certPrint" data-i18n="cert_print"></button>
+      <button class="ghost" id="certClose" data-i18n="cert_close"></button>
+    </div>
+  </div>
+</div>
+
 <footer>Team Setu · GHCI 27 Hackathon · <a href="/admin">Admin</a></footer>
 
 <script src="/static/i18n.js?v=9"></script>
@@ -204,5 +240,6 @@
 <script src="/static/call.js?v=9"></script>
 <script src="/static/chat.js?v=9"></script>
 <script src="/static/business.js?v=9"></script>
+<script src="/static/progress.js?v=10"></script>
 </body>
 </html>

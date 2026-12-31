@@ -97,3 +97,10 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 - Lessons are offered as buttons (home page chips, chat menu) and open the chosen lesson directly; the resume question names the unfinished lesson and "2" shows the lesson list instead of restarting it
 - Without an AI key, chat and voice explain that open chat needs a server AI key and offer a "Go to Lessons" button
 
+## More lessons, progress and new look (31 Dec)
+
+- claude/more-lessons: lesson 4 "Keeping simple accounts" and lesson 5 "Selling on WhatsApp" (hi/te/en)
+- claude/progress-look: `/api/progress`; home page progress card with badges and a "next lesson" suggestion;
+  certificate with the learner's name after each finished lesson (call demo and chat), printable;
+  Didi illustration on the home page and the incoming-call screen; lesson chips for all 5 lessons
+

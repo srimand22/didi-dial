@@ -91,7 +91,22 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; }
 .result { background: var(--brand-soft); border-radius: 12px; padding: 12px 14px; margin: 0; line-height: 1.5; }
 
 /* home */
-.hero { text-align: center; padding: 28px 8px 20px; }
+.hero { text-align: center; padding: 28px 8px 20px; display: flex; flex-direction: column-reverse; align-items: center; gap: 12px; }
+.hero-didi { position: relative; }
+.hero-didi img { width: 180px; height: 180px; filter: drop-shadow(0 12px 24px rgba(194, 65, 12, .2)); animation: float 4s ease-in-out infinite; }
+.bubble {
+  position: absolute; top: 6px; right: -70px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px 16px 16px 4px; padding: 6px 12px; font-size: 14px; white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(120, 60, 20, .1);
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (min-width: 800px) {
+  .hero { flex-direction: row; text-align: left; justify-content: space-between; padding: 36px 8px 24px; }
+  .hero-text { max-width: 600px; }
+  .hero-text p { margin: 0; }
+  .hero .hero-langs { justify-content: flex-start; }
+  .hero-didi img { width: 240px; height: 240px; }
+}
 .hero h1 { font-size: clamp(30px, 6vw, 50px); line-height: 1.1; margin: 0 0 14px; }
 .hero p { max-width: 620px; margin: 0 auto; color: var(--muted); font-size: 17px; line-height: 1.6; }
 .hero-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
@@ -231,3 +246,47 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; }
 @media (max-width: 760px) { .biz { grid-template-columns: 1fr; } }
 
 footer { text-align: center; padding: 20px 16px 28px; color: var(--muted); font-size: 13px; }
+
+/* progress and badges */
+.progress-card { margin-bottom: 22px; }
+.progress-head { display: flex; justify-content: space-between; align-items: baseline; }
+.progress-head h3 { margin: 0; }
+.progress-track { height: 10px; background: var(--brand-soft); border-radius: 9px; overflow: hidden; }
+.progress-track div { height: 100%; width: 0; background: var(--green); border-radius: 9px; transition: width .6s; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.progress-card .badge {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px;
+  border: 1px dashed var(--line); border-radius: 14px; background: var(--bg); color: var(--muted);
+}
+.progress-card .badge span { font-size: 28px; filter: grayscale(1); opacity: .5; }
+.progress-card .badge small { font-size: 13px; text-align: center; line-height: 1.3; }
+.progress-card .badge.earned { border-style: solid; border-color: #86efac; background: #f0fdf4; color: var(--ink); }
+.progress-card .badge.earned span { filter: none; opacity: 1; }
+.progress-card .next-lesson { align-self: flex-start; }
+.incoming-avatar { width: 110px; height: 110px; border-radius: 50%; animation: pulse 1.2s infinite; }
+
+/* certificate */
+.modal {
+  position: fixed; inset: 0; z-index: 50; background: rgba(43, 29, 22, .55);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.certificate {
+  background: var(--card); border: 6px double #f59e0b; border-radius: 20px; padding: 28px 24px;
+  max-width: 460px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 8px;
+  animation: pop .4s ease-out;
+}
+.certificate h2 { margin: 0; font-size: 34px; color: var(--brand); }
+.certificate p { margin: 0; }
+.cert-badge { font-size: 56px; }
+.cert-name { text-align: center; font-size: 20px; font-weight: 600; border: none; border-bottom: 2px solid var(--line); border-radius: 0; background: transparent; }
+.cert-lesson { font-family: "Baloo 2", sans-serif; font-size: 24px; color: var(--ink); }
+.cert-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.cert-actions button { border: none; border-radius: 99px; padding: 10px 16px; background: var(--brand); color: #fff; font-size: 14px; }
+.cert-actions button.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+@media print {
+  body > *:not(.modal) { display: none !important; }
+  .modal { position: static; background: none; }
+  .cert-actions { display: none; }
+}
