@@ -7,7 +7,6 @@ const BADGE = { upi_safety: "🔒", pricing: "🏷️", savings: "🐷", account
 // words used only here, added to the site's dictionary
 const PROGRESS_TEXT = {
   en: {
-    lesson_4: "📒 Keeping simple accounts", lesson_5: "🛍️ Selling on WhatsApp",
     progress_title: "Your progress", progress_count: "{done} of {total} lessons done",
     progress_empty: "Finish a lesson to earn your first badge.", progress_all: "All lessons done. Well done, champion!",
     next_lesson: "Next lesson", in_progress: "in progress",
@@ -16,7 +15,6 @@ const PROGRESS_TEXT = {
     hero_bubble: "Namaste! I'm Didi.",
   },
   hi: {
-    lesson_4: "📒 आसान हिसाब-किताब", lesson_5: "🛍️ WhatsApp पर सामान बेचना",
     progress_title: "आपकी प्रगति", progress_count: "{total} में से {done} पाठ पूरे",
     progress_empty: "पहला बैज पाने के लिए एक पाठ पूरा कीजिए।", progress_all: "सारे पाठ पूरे! बहुत बढ़िया!",
     next_lesson: "अगला पाठ", in_progress: "चल रहा है",
@@ -25,7 +23,6 @@ const PROGRESS_TEXT = {
     hero_bubble: "नमस्ते! मैं दीदी हूँ।",
   },
   te: {
-    lesson_4: "📒 సులభమైన లెక్కలు", lesson_5: "🛍️ WhatsAppలో వస్తువులు అమ్మడం",
     progress_title: "మీ ప్రగతి", progress_count: "{total}లో {done} పాఠాలు పూర్తయ్యాయి",
     progress_empty: "మొదటి బ్యాడ్జ్ కోసం ఒక పాఠం పూర్తి చేయండి.", progress_all: "అన్ని పాఠాలు పూర్తయ్యాయి! చాలా బాగుంది!",
     next_lesson: "తర్వాతి పాఠం", in_progress: "జరుగుతోంది",

@@ -12,6 +12,8 @@ from pathlib import Path
 from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
+import llm
+
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
@@ -209,6 +211,6 @@ async def call_me(request: Request):
 
 @router.get("/api/config")
 def public_config():
-    """Expose only whether an allowlisted real callback can be requested."""
+    """Expose readiness booleans only; never send credentials to the browser."""
     ready = bool(_callback_settings() and _allowed_numbers())
-    return {"real_calls": ready}
+    return {"real_calls": ready, "ai_answers": llm.is_configured()}

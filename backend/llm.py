@@ -27,6 +27,14 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 CLAUDE_KEY = os.getenv("ANTHROPIC_API_KEY")
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")
 
+
+def is_configured():
+    """Return whether the selected provider has a key without exposing it."""
+    return bool(
+        (PROVIDER == "gemini" and GEMINI_KEY)
+        or (PROVIDER == "claude" and CLAUDE_KEY)
+    )
+
 LANG_NAMES = {"hi": "Hindi", "te": "Telugu", "en": "simple English"}
 
 DIDI_RULES = """You are Didi, a warm elder-sister tutor talking on a phone call with
@@ -94,9 +102,11 @@ def _ask(system, prompt):
 
 def _ask_turns(system, turns):
     try:
-        if PROVIDER == "claude" and CLAUDE_KEY:
+        if not is_configured():
+            return None
+        if PROVIDER == "claude":
             return _call_claude(system, turns).strip()
-        if PROVIDER == "gemini" and GEMINI_KEY:
+        if PROVIDER == "gemini":
             return _call_gemini(system, turns).strip()
     except httpx.HTTPStatusError as err:
         print("LLM error: HTTP", err.response.status_code)
