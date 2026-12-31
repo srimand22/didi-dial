@@ -1,5 +1,6 @@
 """Exotel missed-call trigger and Twilio callback routes."""
 
+import hmac
 import httpx
 import logging
 import os
@@ -131,6 +132,12 @@ async def _place_callback(caller, reserved_at):
 @router.api_route("/voice/exotel", methods=["GET", "POST"])
 async def exotel_missed_call(request: Request, background_tasks: BackgroundTasks):
     """Queue a Twilio callback from an Exotel Passthru event, then return to Exotel."""
+    expected_key = os.getenv("EXOTEL_PASSTHRU_KEY", "").strip()
+    supplied_key = request.query_params.get("key", "")
+    if not expected_key or not hmac.compare_digest(supplied_key, expected_key):
+        logger.warning("Ignoring an Exotel event with an invalid Passthru key")
+        return PlainTextResponse("unauthorized", status_code=403)
+
     caller = request.query_params.get("CallFrom", "")
     if request.method == "POST":
         try:
