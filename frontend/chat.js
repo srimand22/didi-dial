@@ -85,7 +85,7 @@ async function askDidi(text) {
     // no AI key on the server: say so plainly and send her to the lessons
     askHistory.pop();
     addMessage(t("no_ai"), "didi");
-    addButtons([[t("go_lessons"), () => setChatMode("lessons")]]);
+    addButtons([lessonButton("1"), lessonButton("2"), lessonButton("3")]);
     return;
   }
   const reply = data ? data.reply : t("chat_offline");
@@ -288,7 +288,7 @@ async function voiceAnswer(text) {
   if (!voiceOn) return;
   let reply;
   if (!data) reply = t("chat_offline");
-  else if (!data.ai) reply = t("no_ai");
+  else if (!data.ai) reply = t("no_ai_voice");
   else reply = data.reply;
   if (data && data.ai) voiceHistory.push({ role: "assistant", text: reply });
   else voiceHistory.pop();
