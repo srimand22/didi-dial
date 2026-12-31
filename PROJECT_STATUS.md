@@ -95,5 +95,13 @@ Website speech ─> /api/tts (gTTS, cached mp3)
 
 - One site language switch (Hindi / Telugu / English) drives every label, button and instruction; picking a language on the call or in lessons switches the site too; links can use `?lang=hi|te|en`
 - Lessons are offered as buttons (home page chips, chat menu) and open the chosen lesson directly; the resume question names the unfinished lesson and "2" shows the lesson list instead of restarting it
-- Without an AI key, chat and voice explain that open chat needs a server AI key and offer a "Go to Lessons" button
+- Previous behavior: without an AI key, chat and voice offered a "Go to Lessons" button after a question. This was removed in the Ask Didi behavior update below.
+
+## Ask Didi behavior and AI readiness (codex/ask-didi-no-upi)
+
+- Ask mode accepts the learner's own question and no longer injects lesson or UPI suggestions when an AI answer is unavailable.
+- The backend reports `ai_answers` in `GET /api/config`; this is a readiness boolean only and never exposes credentials.
+- Scripted lesson flows work without an AI provider key. Open-ended Ask Didi, Voice and Business Didi answers require a server-side Gemini or Claude API key.
+- Verified: all 24 `tests/test_flow.py` checks pass in an isolated no-key run that blocks `.env` access.
+- Pending: verify a real open-ended answer after the project owner configures a valid provider key privately.
 

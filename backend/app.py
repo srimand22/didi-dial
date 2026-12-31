@@ -78,9 +78,14 @@ class ChatIn(BaseModel):
 
 
 CHAT_NO_AI = {
-    "hi": "खुली चैट के लिए सर्वर पर AI की चाबी (key) चाहिए, जो अभी लगी नहीं है। आप पाठ में सब कुछ सीख सकती हैं।",
-    "te": "ఓపెన్ చాట్‌కు సర్వర్‌లో AI కీ (key) కావాలి, అది ఇంకా పెట్టలేదు. పాఠాల్లో మీరు అన్నీ నేర్చుకోవచ్చు.",
-    "en": "Open chat needs an AI key on the server, and it isn't set up yet. You can still learn everything in the Lessons.",
+    "hi": "अभी खुले सवालों के जवाब नहीं मिल पा रहे हैं। सर्वर पर AI जवाब सेट नहीं हैं।",
+    "te": "ఇప్పుడు మీ ప్రశ్నలకు సమాధానం ఇవ్వలేకపోతున్నాను. సర్వర్‌లో AI సమాధానాలు సెటప్ కాలేదు.",
+    "en": "I can't answer open questions right now. AI answers aren't set up on the server.",
+}
+CHAT_AI_UNAVAILABLE = {
+    "hi": "दीदी अभी जवाब नहीं दे पा रही हैं। थोड़ी देर बाद फिर कोशिश कीजिए।",
+    "te": "దీదీ ఇప్పుడు సమాధానం ఇవ్వలేకపోతున్నారు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.",
+    "en": "Didi couldn't answer right now. Please try again shortly.",
 }
 
 
@@ -104,13 +109,12 @@ def chat(body: ChatIn):
         raise HTTPException(422, "The last message must be from the learner")
     store.log(body.user_id, "web", "chat", body.lang)
     reply = llm.chat(turns, body.lang)
-    return {"reply": reply or CHAT_NO_AI[body.lang], "ai": reply is not None}
-
-
-@app.get("/api/config")
-def config():
-    """What the website may show: the "Get a real call" box needs Twilio settings."""
-    return {"real_calls": _callback_settings() is not None}
+    fallback = CHAT_NO_AI if not llm.is_configured() else CHAT_AI_UNAVAILABLE
+    return {
+        "reply": reply or fallback[body.lang],
+        "ai": reply is not None,
+        "ai_configured": llm.is_configured(),
+    }
 
 
 @app.get("/api/announcement")

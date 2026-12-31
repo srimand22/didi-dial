@@ -61,6 +61,7 @@ PHRASES = {
         "done": "यह पाठ पूरा हुआ! शाबाश।",
         "pick": "कौन सा पाठ सुनना है?",
         "pick_item": "{title} के लिए {key} दबाइए।",
+        "no_ai": "अभी खुले सवालों के जवाब नहीं मिल पा रहे हैं। सर्वर पर AI जवाब सेट नहीं हैं।",
         "no_llm": "माफ़ कीजिए, दीदी अभी जवाब नहीं दे पा रही हैं। थोड़ी देर बाद फिर पूछिए।",
         "invalid": "माफ़ कीजिए, समझ नहीं आया। फिर से कोशिश कीजिए।",
         "bye": "कोई आवाज़ नहीं आई। दीदी डायल से जुड़ने के लिए धन्यवाद, फिर मिलेंगे।",
@@ -86,6 +87,7 @@ PHRASES = {
         "done": "ఈ పాఠం పూర్తయింది! శభాష్.",
         "pick": "ఏ పాఠం వినాలనుకుంటున్నారు?",
         "pick_item": "{title} కోసం {key} నొక్కండి.",
+        "no_ai": "ఇప్పుడు మీ ప్రశ్నలకు సమాధానం ఇవ్వలేకపోతున్నాను. సర్వర్‌లో AI సమాధానాలు సెటప్ కాలేదు.",
         "no_llm": "క్షమించండి, దీదీ ఇప్పుడు సమాధానం చెప్పలేకపోతోంది. కాసేపటి తర్వాత మళ్ళీ అడగండి.",
         "invalid": "క్షమించండి, అర్థం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
         "bye": "ఏమీ వినిపించలేదు. దీదీ డయల్‌కు ఫోన్ చేసినందుకు ధన్యవాదాలు, మళ్ళీ కలుద్దాం.",
@@ -111,6 +113,7 @@ PHRASES = {
         "done": "You finished this lesson! Well done.",
         "pick": "Which lesson would you like?",
         "pick_item": "Press {key} for {title}.",
+        "no_ai": "I can't answer open questions right now. AI answers aren't set up on the server.",
         "no_llm": "Sorry, Didi cannot answer right now. Please ask again in a little while.",
         "invalid": "Sorry, I didn't get that. Please try again.",
         "bye": "I can't hear anything. Thank you for calling Didi Dial. Goodbye!",
@@ -387,10 +390,10 @@ class Tutor:
         self._log(user_id, state, "question", question[:200])
         reply = llm.answer_question(question, lesson_text(state["lesson"], state["lang"]), state["lang"])
         if not reply:
-            lines = [self._say(state, "no_llm")]
-            if state["stage"] == "menu":
-                lines += self._menu(state)
-            return lines
+            if state["stage"] in ("menu", "resume"):
+                state["stage"] = "ask"
+            message = "no_llm" if llm.is_configured() else "no_ai"
+            return [self._say(state, message)]
 
         follow_up = "hint" if state["stage"] == "lesson" else "ask_more"
         if state["stage"] in ("menu", "resume"):

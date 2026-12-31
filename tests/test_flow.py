@@ -121,12 +121,13 @@ def test_resume_names_lesson_and_offers_the_list():
     assert reply["stage"] == "pick" and len(reply["choices"]) == 3
 
 
-def test_no_key_question_repeats_menu():
+def test_no_key_question_does_not_suggest_lessons():
     start("t3")
     press("t3", "3")
     reply = press("t3", "How do I price my pickles?")
-    assert "cannot answer" in reply["lines"][0]
-    assert any("Press 1" in line for line in reply["lines"])
+    assert reply["stage"] == "ask"
+    assert "AI answers aren't set up" in reply["lines"][0]
+    assert len(reply["lines"]) == 1
 
 
 def test_bad_input_rejected():
@@ -192,7 +193,8 @@ def test_business_ask_without_key():
 def test_chat_without_key():
     msgs = [{"role": "assistant", "text": "hello"}, {"role": "user", "text": "How to save money?"}]
     reply = client.post("/api/chat", json={"user_id": "c1", "lang": "hi", "messages": msgs}).json()
-    assert reply["ai"] is False and "AI" in reply["reply"] and "पाठ" in reply["reply"]
+    assert reply["ai"] is False and reply["ai_configured"] is False
+    assert "AI" in reply["reply"] and "पाठ" not in reply["reply"] and "UPI" not in reply["reply"]
     only_didi = [{"role": "assistant", "text": "hi"}]
     assert client.post("/api/chat", json={"user_id": "c1", "messages": only_didi}).status_code == 422
     too_many = [{"role": "user", "text": "x"}] * 13
@@ -220,7 +222,8 @@ def test_announcement_and_learners():
 
 
 def test_app_files_and_config():
-    assert client.get("/api/config").json() == {"real_calls": False}
+    config = client.get("/api/config").json()
+    assert config["real_calls"] is False and type(config["ai_answers"]) is bool
     assert client.get("/sw.js").status_code == 200
     manifest = client.get("/manifest.webmanifest")
     assert manifest.status_code == 200 and manifest.json()["short_name"] == "Didi Dial"
@@ -320,7 +323,8 @@ def test_exotel_callback_and_call_me_are_allowlisted_and_throttled():
         assert first.status_code == duplicate.status_code == 200
         assert ignored.status_code == 200
         assert calls == ["+919876543210"]
-        assert client.get("/api/config").json() == {"real_calls": True}
+        config = client.get("/api/config").json()
+        assert config["real_calls"] is True and type(config["ai_answers"]) is bool
 
         direct = client.post("/api/call-me", json={"phone": "+919876543211"})
         assert direct.status_code == 202
@@ -359,7 +363,8 @@ def test_real_call_config_is_boolean_and_secret_free():
     try:
         for key in old_settings:
             os.environ.pop(key, None)
-        assert client.get("/api/config").json() == {"real_calls": False}
+        config = client.get("/api/config").json()
+        assert config["real_calls"] is False and type(config["ai_answers"]) is bool
         os.environ.update({
             "TWILIO_ACCOUNT_SID": "AC" + "0" * 32,
             "TWILIO_AUTH_TOKEN": "test-token",
@@ -367,7 +372,8 @@ def test_real_call_config_is_boolean_and_secret_free():
             "PUBLIC_BASE_URL": "https://example.test",
             "ALLOWED_NUMBERS": "+919876543210",
         })
-        assert client.get("/api/config").json() == {"real_calls": True}
+        config = client.get("/api/config").json()
+        assert config["real_calls"] is True and type(config["ai_answers"]) is bool
     finally:
         for key, value in old_settings.items():
             if value is None:
