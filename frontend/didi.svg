@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Didi, a friendly woman wearing a headset">
+  <!-- background circle -->
+  <circle cx="120" cy="120" r="118" fill="#ffedd5"/>
+  <!-- saree / shoulders -->
+  <path d="M30 240 C38 178 78 160 120 160 C162 160 202 178 210 240 Z" fill="#ea580c"/>
+  <path d="M120 160 C150 160 176 170 192 190 L150 240 L112 240 C128 214 132 186 120 160 Z" fill="#facc15"/>
+  <path d="M112 240 C128 214 132 186 120 160" stroke="#c2410c" stroke-width="5" fill="none"/>
+  <!-- neck -->
+  <rect x="106" y="136" width="28" height="30" rx="10" fill="#b5713f"/>
+  <!-- hair back and bun -->
+  <circle cx="120" cy="42" r="22" fill="#2b1d16"/>
+  <ellipse cx="120" cy="96" rx="54" ry="60" fill="#2b1d16"/>
+  <!-- face -->
+  <ellipse cx="120" cy="104" rx="42" ry="48" fill="#c68642"/>
+  <!-- hair front with centre parting -->
+  <path d="M76 98 C76 62 98 50 120 50 C142 50 164 62 164 98 C150 76 132 70 120 66 C108 70 90 76 76 98 Z" fill="#2b1d16"/>
+  <path d="M120 52 L120 68" stroke="#c2410c" stroke-width="3"/>
+  <!-- bindi, eyes, brows, smile -->
+  <circle cx="120" cy="84" r="4" fill="#dc2626"/>
+  <path d="M96 92 Q104 88 112 92" stroke="#2b1d16" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M128 92 Q136 88 144 92" stroke="#2b1d16" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="104" cy="102" rx="4" ry="5" fill="#2b1d16"/>
+  <ellipse cx="136" cy="102" rx="4" ry="5" fill="#2b1d16"/>
+  <path d="M104 124 Q120 138 136 124" stroke="#7c2d12" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="96" cy="118" r="6" fill="#ea580c" opacity=".25"/>
+  <circle cx="144" cy="118" r="6" fill="#ea580c" opacity=".25"/>
+  <!-- earrings -->
+  <circle cx="78" cy="122" r="5" fill="#facc15"/>
+  <circle cx="162" cy="122" r="5" fill="#facc15"/>
+  <!-- headset -->
+  <path d="M70 104 C70 52 170 52 170 104" stroke="#44403c" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <rect x="62" y="96" width="16" height="28" rx="7" fill="#44403c"/>
+  <rect x="162" y="96" width="16" height="28" rx="7" fill="#44403c"/>
+  <path d="M70 122 C72 144 88 150 104 146" stroke="#44403c" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="106" cy="145" r="6" fill="#44403c"/>
+</svg>

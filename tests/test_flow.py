@@ -120,6 +120,16 @@ def test_whatsapp_lesson():
     assert didi.store.get_state("t10")["done"] == ["whatsapp_selling"]
 
 
+def test_progress_for_badges():
+    walk_lesson("t11", "2", ["1", "2"])                  # finish pricing
+    data = client.get("/api/progress?user_id=t11&lang=hi").json()
+    assert data["done"] == 1 and data["total"] == 5
+    pricing = [x for x in data["lessons"] if x["id"] == "pricing"][0]
+    assert pricing["done"] and pricing["title"] == "अपने सामान का सही दाम तय करना"
+    assert client.get("/api/progress?user_id=nobody").json()["done"] == 0
+    assert client.get("/api/progress?user_id=phone:+91").status_code == 422
+
+
 def test_resume_keeps_the_right_lesson():
     start("t5")
     press("t5", "3")
